@@ -4,7 +4,7 @@ Every refusal carries `code`, `message`, `hint`, and sometimes `details`, and a 
 
 | Code | What to do |
 | --- | --- |
-| `unauthorized` | The connection's sign-in expired or was revoked. Ask the person to sign in to Artifen again through this app's connection settings, or, for the command line, to run `npx artifen login`. When `details.reason` is `connection_revoked`, they disconnected this app under Connected agents in the Artifen app's settings, or, for the command line, signed that sign-in out. For the command line, ask them to run `npx artifen login`, which starts a new sign-in, so nothing needs allowing in the app. For any other app, ask them to connect it again from this app's connection settings. An app that signs in as a new app each time comes back as a new connection with nothing to allow. If it is refused again, it stays refused until they allow it again under Connected agents in the Artifen app, which also lets back in any old copy of its sign-in, including a lost or stolen one, so first ask whether they meant to reconnect it. When it is `credential_predates_revocation`, they allowed this app again after it last signed in, so nothing needs changing in the Artifen app, only a new sign-in from this app's connection settings. Never ask for a password or token in chat |
+| `unauthorized` | The connection's sign-in is missing, expired, or was revoked. Follow the message and its hint, and ask the person to sign in again through this app's connection settings, or, for the command line, to run `npx artifen login`. When `details.reason` is set, the list below the table says more. Never ask for a password or token in chat |
 | `site_key_invalid` | A request's `Artifen-Site-Key` did not open the site. `details.reason` says why. `not_valid`: the key was deleted (disconnecting the agent app that made it deletes it), expired, or is not this site's. Ask the person before making a new one when the app may have been disconnected. `access_ended`: the person it belongs to no longer has a role on the site, or the site is not serving right now (in Trash or suspended). A key from a lost role never works again, so someone with a role on the site makes a new one. On a site open to anyone, a request that sends a key that no longer works is refused instead of being served as an anonymous visitor, so drop the header there or replace the key. `app_disconnected`: the person disconnected the agent app that made it, which ends its keys, so ask before making a new one |
 | `forbidden` | The person's role on the site or workspace does not allow this, such as a Viewer changing files. Say which role it needs and that an Owner can grant it in the Artifen app |
 | `app_only` | This happens only in the Artifen app. Tell the person what the message says and where it points them. For a site's sharing, roles, domains, or GitHub, that is the site's page, `site.app_url` from `read_site` |
@@ -43,6 +43,13 @@ Every refusal carries `code`, `message`, `hint`, and sometimes `details`, and a 
 | `seat_suspended` | The workspace has more members than its plan admits, so this person's seat is paused. The workspace's Owner frees a seat or changes the plan |
 | `not_available_yet` | This part of Artifen is not available yet, and nothing changed. Say so, and offer the closest thing that works now |
 | `internal` | Something failed on Artifen's side. Try once more. After a failed `create_site`, list the workspace's sites first, since the site may exist |
+
+### What each `unauthorized` reason means
+
+- **`connection_revoked`:** they disconnected this app under Connected agents in the Artifen app's settings, or signed this command-line sign-in out.
+  - For the command line, ask them to run `npx artifen login`, which starts a new sign-in, so nothing needs allowing in the app.
+  - For any other app, ask them to connect it again from this app's connection settings. An app that signs in as a new app each time comes back as a new connection with nothing to allow. If connecting again is refused, it stays refused until they allow it again under Connected agents. That also lets back in any old copy of its sign-in, including a lost or stolen one, so first ask whether they meant to reconnect it.
+- **`credential_predates_revocation`:** they allowed this app again after it last signed in, so nothing needs changing in the Artifen app, only a new sign-in from this app's connection settings.
 
 ## Build Errors
 

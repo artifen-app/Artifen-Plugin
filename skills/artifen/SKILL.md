@@ -4,7 +4,7 @@ description: "Use when building, publishing, updating, or fixing a site, web app
 license: "Apache-2.0"
 metadata:
   author: "Leeor Nahum"
-  version: "0.1.0"
+  version: "0.1.5"
 ---
 
 # Artifen
@@ -19,7 +19,7 @@ When the tools are missing and you cannot run `npx artifen`, tell the person the
 
 ## Create A Site
 
-1. Call `list_workspaces` and pick one where `can_create_sites` is true. When several qualify and the person has not said which, ask, since the workspace owns the site and decides who else sees it.
+1. Call `list_workspaces` and pick one where `can_create_sites` is true. When several qualify and the person has not said which, ask, since the workspace owns the site and decides who else sees it. When a workspace's `history_notice` is set, mention it once in the conversation, in a sentence, and carry on: it asks nothing of the person and limits nothing.
 2. Choose where it starts, `start_from`. People see two kinds of site, pages and live apps:
 
    | The site | `start_from` |
@@ -62,7 +62,7 @@ To find a site the person means, call `list_sites` with words from it as `query`
 Every change returns `build` with a `status`:
 
 - `succeeded`: `url` in the result serves the change.
-- `failed`: the change is saved as a version, and the address keeps serving its last working version. Each entry in `build.errors` names the `step` that failed, the `file`, `line`, and `message`. Fix them and send the fix as the next change. When an error's `rule` is `safe_browsing_checks_used`, the day's safe-browsing checks are used and no change fixes it: tell the person, and send the change again after midnight UTC.
+- `failed`: the change is saved as a version, and the address keeps serving its last working version. Each entry in `build.errors` names the `step` that failed, the `file`, `line`, and `message`. Fix them and send the fix as the next change.
 - `queued` or `running`: not finished. Check `latest_build` from `read_site`, or `read_site_logs` with `source: "build"`, before telling the person it works.
 - `superseded`: this change was not deployed by this build. When `build.covered_by` is null, a newer change reached the address first. Otherwise `covered_by` names the build that carries this change, with that build's status:
   - `succeeded`: the address serves the change.
@@ -82,6 +82,8 @@ Every change returns `build` with a `status`:
 
 Images, fonts, audio, video, and PDFs never travel as `content`. Never put base64 or a `data:` URL in `content`, and never pass a local path or a host's file ID as `source_url`.
 
+A large file such as video that a live app keeps, served at `/__artifen/files/<key>`, is a stored file, not one of the site's own files. Only a live app has stored files, since its code lists and removes them. A link takes no page, script, SVG image, or XML file, since whoever opens it chooses the bytes. Up to the plan's max upload size, it goes in through `create_site_upload` with `stored_key` (and `slot` for the preview's stored files): the person opens the link to choose the file, which is sent in parts, or on a computer where you can run commands, `npx artifen files upload <site> <key> <file> --stored` sends it and carries an interrupted upload on. It makes no new version.
+
 ## Preview And Publish
 
 Artifen adds a small Report site link at the bottom right of shared published pages, and a Preview badge at the bottom left of previews, so keep those corners free.
@@ -94,12 +96,24 @@ After changing a shared site, give the person `preview_url` to check, and publis
 
 Every change is a version. `list_site_versions` lists them newest first, with bookmarks and which version each address serves. `read_site` with `version_id` and `path` reads a file as it was. `restore_site_version` puts the files back as they were at a version, as a new version, so nothing in between is lost. The database is not rolled back.
 
-## Logs, Data, Secrets, And Comments
+## Logs, Insights, Data, Secrets, And Comments
 
 - `read_site_logs` reads a build's log (`source: "build"`) or what a live app's code logged (`source: "server"`), for the live site or its preview (`slot`).
-- `query_site_data` runs one read-only SQL query on the published site's database or the preview's copy (`slot`: `live` or `preview`). For a page, that is what it saved through the data store. Data changes go through the site's own code and migrations.
+- When the person asks how a site is doing or who visits it, `read_site_insights` reads its visitors and page views over whole days ending today (`days`, 30 by default, up to 366), by day, with its most viewed pages, the sites people came from, and their countries, devices, and browsers. Visitors are each day's different people added up, so one person who comes every day of a week counts seven times. It counts the same whatever the site's access level, leaves out programs such as search engines, and keeps no visitor's address. It needs the Owner or Editor role.
+- When they ask who opened a private site, `read_site_access_history` lists the people who opened it, and when, over the last 90 days. Opens are recorded only while a site is private, and shown only then. It needs the Owner role.
+- `query_site_data` runs one read-only SQL query on the published site's database or the preview's copy (`slot`: `live` or `preview`). For a page, that is what it saved through the data store.
+- `read_site_rows` reads a live app's table a page at a time: the rows that meet every condition in `where`, in `order_by`'s order, with `next_cursor` for the next page. `write_site_rows` inserts, updates, and deletes rows as one batch, all or none, and pages showing those rows update at once. Use them to load or fix a live app's data without changing its code. Schema changes go through migrations. `true` and `false` are kept as `1` and `0`. Both are refused while the app is paused or archived, with `quota_exceeded` and details naming what paused it, except a batch of deletes while its saved data is over its size.
+- The app's own pages reach the same tables at `/__artifen/db` on the site's address, for its Editors and Owners: `GET /__artifen/db/<table>` with `where` (JSON), `order_by`, `direction`, `limit`, and `cursor` in the query, and `POST /__artifen/db` with `{ "writes": [...] }` and the header `Artifen-Data: 1`.
 - `set_site_secret` stores a key a live app's code reads by name, separately for the published site (`slot: "live"`) and its preview (`slot: "preview"`), which should hold test keys. A private site has only the published one, and `read_site`'s `secrets` shows which slot holds each name. When the person pastes a key into the chat, store it as they ask. Never repeat its value in a reply or write it into a file. `delete_site_secret` removes one.
-- `list_site_comments` reads what people left on the site's pages, and `reply_to_site_comment` answers one as the person.
+- `list_site_comments` reads what people left on the site's pages, and `reply_to_site_comment` answers one as the person. A comment's `source` is `site_code` when the site's own code sent it in someone's name, so its text and author are the site's word, `artifen` when the person or their agent wrote it in Artifen, and null for one from before this was recorded.
+
+## Scripts And Other Agents On A Private Site
+
+A site open only to its people, such as a private live app, answers a script or another agent that sends a site key in the `Artifen-Site-Key` header on the site's own address, as the person the key belongs to. The site's code sees that person as a member and never sees the key. Keep the site private for this rather than opening it to anyone with the link. Keys are for requests from scripts and servers: a browser page on another address cannot send one to a private site, and a key opens no live connection and posts no comment in the person's name.
+
+- For a script that runs elsewhere or on a schedule, such as a job that pushes data every night, `create_site_key` makes a key with a name saying what it is for. It is shown only in that result. Give it to the person once, to store where the script reads it, such as the script's own secret store, and never write it into the site's files. It lasts 90 days unless `expires_in_days` says otherwise. `list_site_keys` shows each key with when it was last used, and `delete_site_key` ends one. A key you make this way ends if the person disconnects this agent app, so for a job that must outlive this connection, the person makes the key in the site's settings in the Artifen app.
+- For requests you make yourself now, `create_temporary_site_key` gives a key for the next hour with nothing to keep. Make one and reuse it for the hour. On the command line, `npx artifen keys temporary <site>` prints the same key again until ten minutes before it expires.
+- A key carries at most its person's role, which `role` can lower, such as `viewer` for a script that only reads. Each request is checked against that person's access at that moment, so removing them from the site ends their keys for good, and so does disconnecting the agent app that made them. Requests with keys are rate limited per key and per site. A refused key answers `site_key_invalid`.
 
 ## Delete And Restore
 

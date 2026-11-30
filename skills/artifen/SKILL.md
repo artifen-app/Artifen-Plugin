@@ -4,7 +4,7 @@ description: "Use when building, publishing, updating, or fixing a site, web app
 license: "Apache-2.0"
 metadata:
   author: "Leeor Nahum"
-  version: "0.1.3"
+  version: "0.1.4"
 ---
 
 # Artifen
@@ -99,8 +99,8 @@ Every change is a version. `list_site_versions` lists them newest first, with bo
 ## Logs, Insights, Data, Secrets, And Comments
 
 - `read_site_logs` reads a build's log (`source: "build"`) or what a live app's code logged (`source: "server"`), for the live site or its preview (`slot`).
-- When the person asks how a site is doing or who visits it, `read_site_insights` reads its visitors and page views over whole days ending today (`days`, 30 by default, up to 366), by day, with its most viewed pages, the sites people came from, and their countries, devices, and browsers. It counts the same whatever the site's access level, leaves out programs such as search engines, and keeps no visitor's address. It needs the Owner or Editor role.
-- When they ask who opened a site, `read_site_access_history` lists the people who opened it while signed in to Artifen, and when, over the last 90 days. It needs the same role.
+- When the person asks how a site is doing or who visits it, `read_site_insights` reads its visitors and page views over whole days ending today (`days`, 30 by default, up to 366), by day, with its most viewed pages, the sites people came from, and their countries, devices, and browsers. Visitors are each day's different people added up, so one person who comes every day of a week counts seven times. It counts the same whatever the site's access level, leaves out programs such as search engines, and keeps no visitor's address. It needs the Owner or Editor role.
+- When they ask who opened a private site, `read_site_access_history` lists the people who opened it, and when, over the last 90 days. Opens are recorded only while a site is private, and shown only then. It needs the Owner role.
 - `query_site_data` runs one read-only SQL query on the published site's database or the preview's copy (`slot`: `live` or `preview`). For a page, that is what it saved through the data store. Data changes go through the site's own code and migrations.
 - `set_site_secret` stores a key a live app's code reads by name, separately for the published site (`slot: "live"`) and its preview (`slot: "preview"`), which should hold test keys. A private site has only the published one, and `read_site`'s `secrets` shows which slot holds each name. When the person pastes a key into the chat, store it as they ask. Never repeat its value in a reply or write it into a file. `delete_site_secret` removes one.
 - `list_site_comments` reads what people left on the site's pages, and `reply_to_site_comment` answers one as the person. A comment's `source` is `site_code` when the site's own code sent it in someone's name, so its text and author are the site's word, `artifen` when the person or their agent wrote it in Artifen, and null for one from before this was recorded.

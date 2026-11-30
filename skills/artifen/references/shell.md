@@ -18,6 +18,8 @@ Add `--json` to get exactly one JSON document on standard output, the result or 
 | Put one local file at a path | `npx --yes artifen files upload <site> images/photo.jpg ./photo.jpg` |
 | Save a file exactly, binary included | `npx --yes artifen files read <site> <path> --out <file>` |
 | Publish the preview | `npx --yes artifen sites publish <site>` |
+| Read a live app's table, a page at a time | `npx --yes artifen rows read <site> <table> --where '{"column":"settled","op":"eq","value":false}'` |
+| Write a batch of rows, all or none | `npx --yes artifen rows write <site> writes.json` |
 | Make a Git credential | `npx --yes artifen git credential <site>` |
 | Call a private site from here | `curl -H "Artifen-Site-Key: $(npx --yes artifen keys temporary <site>)" https://<site address>/api/...` |
 | Make a key for a script elsewhere or a scheduled job | `npx --yes artifen keys create <site> "Nightly import"`, shown once |

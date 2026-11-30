@@ -4,7 +4,7 @@ description: "Use when building, publishing, updating, or fixing a site, web app
 license: "Apache-2.0"
 metadata:
   author: "Leeor Nahum"
-  version: "0.1.6"
+  version: "0.1.7"
 ---
 
 # Artifen
@@ -44,7 +44,7 @@ Each `create_site` call makes another site, so after a failure that may have lan
 
 A new site opens only for the members of its workspace and anyone invited to it. Sharing, roles, workspace members, custom domains, GitHub sync, billing, and deleting a site for good are changed in the Artifen app, never by a tool. A tool call that reaches one of them answers `app_only`.
 
-- Tell the person who can open the site now, from `site.access_level` (`private` is the workspace's members and invited people, `link` is anyone with the link, `public` is anyone, and found by search engines).
+- Tell the person who can open the site now, from `site.access_level` (`private` is the workspace's members and invited people, `link` is anyone with the link, `public` is anyone, and its published address can be found by search engines, unless its own `robots.txt` says otherwise). A `link` site, every preview, and every staging address ask search engines and other crawlers to stay away and mark every page `noindex`, though an address someone posts elsewhere can still turn up in search.
 - Tell them where to change it: the site's page in the Artifen app, `site.app_url`, under Share. They can invite people by email, open it to anyone with the link, make it public, or let a room of people join with a QR code.
 - When you operate a browser the person is signed in to and they ask you to share the site, you may do it through that same Share dialog.
 

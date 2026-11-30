@@ -9,17 +9,20 @@ A plain page can save and read data, such as votes, check-offs, notes, or sign-u
 ```json
 {
   "collections": {
-    "votes": { "read": "everyone", "write": "everyone" },
+    "votes": { "read": "everyone", "write": "everyone", "edit": "own" },
+    "board": { "read": "signed_in", "write": "signed_in", "edit": "any" },
     "notes": { "read": "signed_in", "write": "signed_in", "scope": "person" }
   }
 }
 ```
 
 - `read` and `write` are each `everyone`, `signed_in` (anyone signed in, through the site's visitor sign-in or as a member), or a member role, `viewer`, `commenter`, `editor`, or `owner`, which admits that role and the ones above it.
-- In a `site` collection that people outside the site can write, `everyone` or `signed_in`, anyone allowed can add an entry, and only whoever added it while signed in, or a member with the Editor or Owner role, can change or remove it. An entry added while signed out can be changed only by an Editor or Owner, so a signed-out visitor cannot change or remove even what they added. A guest who signs in again counts as someone new. In such a collection use `add`, never a fixed ID, since whoever saves an ID first holds it. An entry saved before Artifen recorded who added entries can be changed or removed by anyone the collection's write rule admits, for as long as it exists. Removing it and saving the ID again makes a new entry under the creator rule. A page cannot tell such an entry from someone else's, since its `mine` is false too, so a change on it may be refused, and the page should show the refusal's message.
-- In a `site` collection that only members can write, any member allowed to write can change any entry.
+- `edit` says who may change or remove an entry in a `site` collection that people other than Editors and Owners can write, that is, whose `write` is `everyone`, `signed_in`, `viewer`, or `commenter`. Such a collection must set it, and the build fails without it, naming both choices:
+  - `own`: each person changes or removes only the entries they added while signed in. Use it wherever entries belong to whoever added them, such as votes, sign-ups, guestbook notes, or anything a stranger must not overwrite or wipe. An entry added while signed out names no one, so only an Editor or Owner changes it, and a signed-out visitor cannot change or remove even what they added. A guest who signs in again counts as someone new. Use `add`, never a fixed ID, since whoever saves an ID first holds it.
+  - `any`: anyone allowed to write changes or removes any entry. Use it only where the people who can write are meant to work on the same entries together, such as a shared checklist or a board a team keeps, since anyone allowed can then overwrite or remove what others saved.
+- Editors and Owners change and remove every entry of a collection they can write, whatever `edit` says. A `site` collection that only Editors or Owners can write takes no `edit`, and neither does a `person` collection. The build fails on either one that sets it.
 - To count something anyone can add to, such as votes, add one entry each and count the entries. That does not hold anyone to one vote, and the data store cannot, since a guest who signs in again counts as someone new. A live app can.
-- For a list people check off, use a `signed_in` collection, add one entry per check, and remove it to uncheck. `signed_in` includes guests who only gave a name. For "anyone can send, only I can read", use `write: "everyone"` and `read: "owner"`.
+- For a list people check off, use a `signed_in` collection with `edit: "own"`, add one entry per check, and remove it to uncheck. `signed_in` includes guests who only gave a name. For "anyone can send, only I can read", use `write: "everyone"`, `read: "owner"`, and `edit: "own"`.
 - `scope` is `site` (the default), one set every allowed person shares, or `person`, a set of its own for each signed-in person, which never takes `everyone`.
 - Collection names start with a lowercase letter and use lowercase letters, digits, `-`, and `_`, up to 40 characters, and a site has at most 20.
 
@@ -34,7 +37,7 @@ A plain page can save and read data, such as votes, check-offs, notes, or sign-u
 </script>
 ```
 
-- `artifen.data("<collection>")` gives `list({ cursor, limit })`, which answers `{ entries: [{ id, value, updatedAt, mine }], cursor }` (up to 100 at a time, pass `cursor` on for more), where `mine` is true for an entry the person asking added while signed in (in a collection people outside the site can write, show edit and remove where `mine` is true, and on every entry when `artifen.me()` answers the role `editor` or `owner`), `get(id)` (the entry or null), `set(id, value)` (answers `{ id, updatedAt }`), `add(value)` (answers `{ id, updatedAt }`), and `remove(id)` (answers `{ deleted }`).
+- `artifen.data("<collection>")` gives `list({ cursor, limit })`, which answers `{ entries: [{ id, value, updatedAt, mine }], cursor }` (up to 100 at a time, pass `cursor` on for more), where `mine` is true for an entry the person asking added while signed in. Show edit and remove only to someone the collection's `write` admits: under `own`, where `mine` is true, and on every entry when `artifen.me()` answers the role `editor` or `owner`, and under `any`, on every entry. It also gives `get(id)` (the entry or null), `set(id, value)` (answers `{ id, updatedAt }`), `add(value)` (answers `{ id, updatedAt }`), and `remove(id)` (answers `{ deleted }`).
 - A value is any JSON up to 16 KB. Saved data counts toward the plan's database allowance. An ID is letters, digits, `-`, and `_`, up to 64 characters.
 - Entries come in order of their IDs, which is the order they were added when `add` made them. There are no live updates, and saves and removals count toward the plan's server requests while reads do not, but every call counts toward the per-minute request limit in the limits reference, so read again when the page opens or comes back into view, or at a slow interval, never every few seconds.
 - `artifen.me()` answers `{ id, role }` for the person signed in, or null. `role` is a member's role on the site, or `visitor` for someone signed in through the site's visitor sign-in. `artifen.signIn()` starts the site's visitor sign-in. For a collection limited to a member role, such as `owner`, members sign in through a link to `/__artifen/member?return=/path` on a site open to anyone, and on a private site they already are.
@@ -45,7 +48,7 @@ A shared site's published version and its preview each have their own data, and 
 
 ## Reading, Clearing, And Limits
 
-- `query_site_data` reads a page's saved data: for a site with no database of its own, the database is one table, `entries` (`collection`, `owner`, `id`, `value` as JSON text, `updated_at`, `created_by`, `saved_before_creators`), where `owner` is the person's ID on the site in a collection kept per person and empty otherwise, `created_by` is the ID of whoever added the entry while signed in, or null, and `saved_before_creators` is 0 for an entry saved since Artifen recorded who added entries, and 1 or null for one saved before that.
+- `query_site_data` reads a page's saved data: for a site with no database of its own, the database is one table, `entries` (`collection`, `owner`, `id`, `value` as JSON text, `updated_at`, `created_by`), where `owner` is the person's ID on the site in a collection kept per person and empty otherwise, and `created_by` is the ID of whoever added the entry while signed in, or null.
 - Your tools cannot change or clear entries. Someone who can change the site clears a whole collection in the Artifen app, on the site's Data tab, under "Saved by its pages", or the page itself has a delete or clear control.
 - Collections anyone can write to, `everyone` or `signed_in`, hold 10 MB together on the published site and on its preview, and a save past that answers `limit_reached` until entries are removed. All of a site's saved data stops at 100 MB.
 - While the plan's usage budget, or the site's share of it, is used up, reads and deletes still work and only saves are refused. While a site is archived, every change is refused. The refusal's message says why.

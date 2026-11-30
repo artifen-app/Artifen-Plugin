@@ -19,7 +19,7 @@ When the tools are missing and you cannot run `npx artifen`, tell the person the
 
 ## Create A Site
 
-1. Call `list_workspaces` and pick one where `can_create_sites` is true. When several qualify and the person has not said which, ask, since the workspace owns the site and decides who else sees it.
+1. Call `list_workspaces` and pick one where `can_create_sites` is true. When several qualify and the person has not said which, ask, since the workspace owns the site and decides who else sees it. When a workspace's `history_notice` is set, mention it once in the conversation, in a sentence, and carry on: it asks nothing of the person and limits nothing.
 2. Choose where it starts, `start_from`. People see two kinds of site, pages and live apps:
 
    | The site | `start_from` |

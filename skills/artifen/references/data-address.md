@@ -78,11 +78,9 @@ do {
 } while (cursor !== null);
 ```
 
-A script anywhere sends these requests itself, as above. `@artifen/site` is installed only in a site Artifen builds, so the code of a live app can use `@artifen/site/client` for the same calls to a site, its own or another, given the site's address and a key:
-- `tables({ site, key })` gives `rows(table)`, which pages for you, and `write(writes)`.
-- `data(collection, { site, key })` gives `list(options)` for one page, `entries(options)` for every page, `get`, `set`, `add`, and `remove`.
-- `batch(changes, { site, key })` sends a batch.
-- A change whose answer was lost throws `DataError` or `TablesError` with `code` `try_again` and `details.outcome` `unknown`.
+The data address with a key is for scripts and devices outside the site, which send these requests themselves, as above. A live app's own server code cannot reach any artifen.site address, its own included: it reaches its tables with `database()` from `@artifen/site`, and `@artifen/site/client` refuses a call from there.
+
+On a site that needs sign-in, a request to the data address with no key answers `data_key_invalid` with `details.reason` `missing`, and a data key sent to any other path answers `data_address_only`, both in JSON, never a sign-in page.
 
 ## The Same Data Without A Key
 

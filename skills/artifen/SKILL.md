@@ -4,7 +4,7 @@ description: "Use when building, publishing, updating, or fixing a site, web app
 license: "Apache-2.0"
 metadata:
   author: "Leeor Nahum"
-  version: "0.1.9"
+  version: "0.1.10"
 ---
 
 # Artifen
@@ -120,7 +120,7 @@ A site open only to its people, such as a private live app, answers a script or 
 
 A data key lets a script, a device such as a microcontroller, or a phone shortcut read or change the published site's data, or send its alerts, from outside its pages, whatever the site's access level. It is sent as `Authorization: Bearer <key>` on the site's own address, at `/__artifen/db` for a live app's tables and `/__artifen/data` for a page's saved data, and reaches the published site only, never the preview. A data key belongs to the site rather than to a person, so only the site's Owner makes one, and it keeps working whoever the site is shared with.
 
-- `create_site_data_key` makes one with a name saying what holds it and `permissions`, any of `read_data`, `write_data`, and `send_alerts`. Give it only what the script needs. `send_alerts` is for the site's alerts, which a later release brings. It lasts 90 days, to the end of that UTC day, unless `expires_in_days` is 30, 365, or null for no expiry. It is shown only in that result. Give it to the person once, to store where the script or device reads it, and never write it into the site's files.
+- `create_site_data_key` makes one with a name saying what holds it and `permissions`, any of `read_data`, `write_data`, and `send_alerts`. Give it only what the script needs. `send_alerts` is for the site's alerts, which a later release brings, so until then a key needs `read_data` or `write_data` too. It lasts 90 days, to the end of that UTC day, unless `expires_in_days` is 30, 365, or null for no expiry. It is shown only in that result. Give it to the person once, to store where the script or device reads it, and never write it into the site's files.
 - Artifen emails 7 days before it expires, a day before, and when it does: its maker while they are an Owner of the site, otherwise the person who pays for its workspace while they are one. So tell the person the expiry date yourself too. In a key's last 7 days, every answer on the data address carries an `Artifen-Key-Expires` header with its expiry as an ISO time, which a script can log or alert on. `renew_site_data_key` makes a new key with the same name and permissions, and the old one keeps working for up to 7 days beside it, so the script moves to the new one within that time. An expired key stays listed for 30 days, and renewing it then makes its replacement at once.
 - `list_site_data_keys` shows each key with what it may do, when it expires, and when it was last used, and `delete_site_data_key` ends one at once. A refused key answers `data_key_invalid`.
 - On a page's saved data, a key reaches every collection, as the site's Owner would, and an entry it adds shows `mine` as true to that key only, not to a key that replaced it. In a collection kept per person a key has no entries of its own: it lists every person's entries, or one person's with `?person=`, and names the `person` of each entry it reads by ID or changes, in the query or in each change of a batch. How a script sends requests there, with examples, paging, batches, and what to do when an answer is lost, is in [the data address reference](references/data-address.md). Every answer carries `Artifen-Key-Expires` in the key's last 7 days, so a script that watches for it can tell the person to renew the key.

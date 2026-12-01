@@ -17,7 +17,7 @@ Add what the site needs: pages and API routes in `app/routes/`, migrations in `m
 
 ## What Each Build Checks
 
-Every change installs packages, reusing the starting project's when `package.json`, the lockfile, and `pnpm-workspace.yaml` still match it, generates route types, type-checks, lints, checks the routes, the imports, and the migrations, and builds. Each problem comes back in `build.errors` with its `step` (`install`, `typegen`, `typecheck`, `lint`, `build`, `routes`, `imports`, or `migrations`) and the file, with the line when there is one. The address keeps serving the last version that built.
+Every change installs packages, reusing the starting project's when `package.json`, the lockfile, and `pnpm-workspace.yaml` still match it and no `.pnpmfile.cjs`, `.pnpmfile.mjs`, or `.npmrc` is added, generates route types, type-checks, lints, checks the routes, the imports, and the migrations, and builds. Each problem comes back in `build.errors` with its `step` (`install`, `typegen`, `typecheck`, `lint`, `build`, `routes`, `imports`, or `migrations`) and the file, with the line when there is one. The address keeps serving the last version that built.
 
 - Import from `react-router`, and from `@react-router/dev` in config files. `react-router-dom` and `@remix-run/*` are older packages, and a build that imports them fails at `imports`.
 - Every route module in `app/routes` must be listed in `app/routes.ts`, or the build fails at `routes`.
@@ -41,7 +41,7 @@ What a site can serve to visitors, members, and programs, each a route listed in
 
 - Pages, with forms that post to their route's `action`.
 - API routes for other programs: a module with a `loader` for GET and HEAD or an `action` for POST, PUT, PATCH, and DELETE, and no component.
-- An MCP server for other agents, as an API route, such as one made with `createMcpHandler` from the `agents` package added to `package.json`. A handler that checks the request's host takes the site's own hosts from `env.ARTIFEN_SITE_HOSTS`, a comma-separated list Artifen sets for each address.
+- An MCP server for other agents, as an API route, below.
 - Endpoints that other services call, such as a webhook.
 
 Check the caller in every loader or action that reveals or changes data meant for some people only, since anyone who can open the site can call any of its routes:
@@ -51,6 +51,45 @@ Check the caller in every loader or action that reveals or changes data meant fo
 - A webhook is checked by its sender's signature or a shared secret kept in `env`, never by those headers.
 
 A private site, which every new site is, admits only its people and requests with a site key, so an outside service such as a webhook sender reaches its routes only once the site is open to anyone with the link or public, or when it can send a site key. A preview always asks for sign-in, so a webhook reaches only the published address.
+
+### An MCP Server
+
+Add `"agents": "0.33.0"`, `"@modelcontextprotocol/server": "2.4.0"`, and `"zod": "4.6.7"` to `dependencies` in `package.json`, versions that build with the starting project, and list its route in `app/routes.ts`: import `route` beside `index`, and add `route("mcp", "routes/mcp.ts")` after the home route. The server then answers at `/mcp` on each of the site's addresses, which Artifen lists in `env.ARTIFEN_SITE_HOSTS`. On a private site, only its people and requests with a site key reach `/mcp`, as for any route. Anyone who reaches the site reaches its tools, so a tool that reveals or changes data meant for some people only checks its caller with `visitor()` from `@artifen/site`, which answers for the request the tool runs in, as the `echo` tool below does before answering.
+
+```ts
+// app/mcp.server.ts
+import { env } from "cloudflare:workers";
+import { visitor } from "@artifen/site";
+import { McpServer } from "@modelcontextprotocol/server";
+import { createMcpHandler } from "agents/mcp/server";
+import { z } from "zod";
+
+function createServer() {
+  const server = new McpServer({ name: "My site", version: "1.0.0" });
+  server.registerTool("echo", { description: "Answer with the text it is given, for the site's members.", inputSchema: z.object({ text: z.string() }) }, async ({ text }) => {
+    if (visitor()?.kind !== "member") return { isError: true, content: [{ type: "text", text: "Only the site's members can use this tool." }] };
+    return { content: [{ type: "text", text }] };
+  });
+  return server;
+}
+
+const hosts = env.ARTIFEN_SITE_HOSTS.split(",");
+export const mcpHandler = createMcpHandler(createServer, { route: "/mcp", allowedHostnames: hosts, allowedOriginHostnames: hosts });
+```
+
+```ts
+// app/routes/mcp.ts
+import { mcpHandler } from "../mcp.server";
+import type { Route } from "./+types/mcp";
+
+export function loader({ request }: Route.LoaderArgs) {
+  return mcpHandler.fetch(request);
+}
+
+export function action({ request }: Route.ActionArgs) {
+  return mcpHandler.fetch(request);
+}
+```
 
 ## Database
 
@@ -122,7 +161,7 @@ Writes through `database()` reach every open page at once. `status` is `live` wh
 
 ## Who Is Visiting
 
-`visitor()` returns the person on the page, `{ id, name, kind, role }`, or null for someone not identified:
+`visitor()` returns the person making the request, on a page or through an API route, `{ id, name, kind, role }`, or null for someone not identified:
 
 | `kind` | Who | `role` |
 | --- | --- | --- |
@@ -182,21 +221,14 @@ Add cron expressions to `triggers.crons` in `wrangler.jsonc`, such as `"crons": 
 
 ## Turning A Page Into A Live App
 
-One `apply_site_patch` call with `add_starting_project: true` adds the starting project, titled with the site's title, and applies the patch on top, as one version and one build.
+One `apply_site_patch` call with `add_starting_project: true` turns a page into a live app at the same address, as one version and one build. A site that already has a `package.json` is refused, and so is a page with its own `.assetsignore`, which would hide the page's files from the app: tell the person, since the page may serve it, and with their agreement delete it with `delete_site_files` first. The starting project adds 16 files, so the page needs room for them under the 1,000 files a version holds.
 
-1. Copy images, other binary files, and any text file over 2 MB to `public/` first, while the site is still a page, since a patch moves only text files up to 2 MB: `write_site_file` with `source_url` set to the download link `read_site` gives for each.
-2. Move or delete the site's own `tsconfig.json`, `vite.config.ts`, or `wrangler.jsonc`, which would replace the starting project's and can break its build.
-3. Apply the patch with `add_starting_project: true`, moving every text file under `public/` with `*** Move to:` hunks. Keep `artifen.data.json` at the root, where its rules are read. One patch touches at most 200 paths, counting each moved file twice and every file the starting project adds, so this fits a site of up to about 90 text files.
-4. Delete the root copies of the files copied in step 1 with `delete_site_files`.
+- Every file the page has, except `artifen.data.json`, moves under `public/` with its bytes exactly as they were, a page's own `public/` folder included, so `public/old.txt` becomes `public/public/old.txt`, and `read_site` lists them there from then on. The app serves `public/` at the paths the page did, so every address that answered a file keeps answering it.
+- The starting project is added beside them, titled with the site's title. A page's own files at paths the starting project uses, such as `app/` or `wrangler.jsonc`, move under `public/` too, so they never replace the starting project's.
+- The patch applies on top, and needs at least one hunk. It may change the starting project's files, such as `app/routes/home.tsx`, add new ones, and change `artifen.data.json`, which stays at the root where its rules are read. A hunk at a path the starting project has, such as `.gitignore`, changes the starting project's file and leaves the page's copy under `public/` as it was. Any other hunk that names one of the page's files, by its old path or by its new one under `public/`, or moves a file onto one of those paths, is refused, and nothing changes: change those files in a later call, by their paths under `public/`.
+- Until the build lands, and if it fails, the address keeps serving the page as it was.
 
-A site of more text files than one patch holds is copied first, so nothing it loads is missing when the app goes live:
-
-1. While it is still a page, add a copy of each file under `public/` with `*** Add File:` hunks, in as many patches as it takes. A patch ends every line with a line break, so copy a file whose exact bytes matter, such as a script the page checks with `integrity`, with `write_site_file` and its download link, as step 1 above copies binary files. A version holds at most 1,000 files, so a page of more than about 490 cannot be copied beside itself: tell the person, and offer to build the app as a new site instead.
-2. Right before step 3, delete with `delete_site_files` the page's own files at paths the starting project uses (`app/`, `workers/`, `package.json`, and the config files step 2 above names), which would otherwise replace the starting project's, and any old script that imports `react-router-dom` or a `@remix-run` package, which the build refuses anywhere outside `public/`. Their copies under `public/` stay.
-3. Apply one patch with `add_starting_project: true` that moves nothing, and adds the page's old root paths, such as `"*.js"` and its script folders, to the `ignores` list in the starting project's `eslint.config.mjs` with an `*** Update File:` hunk, since the starting project's lint fails on a browser script anywhere outside `public/`.
-4. Once it builds, delete the rest of the old root copies with `delete_site_files`, at most 200 paths a call, keeping `artifen.data.json`, then take those paths out of `ignores` again with a patch.
-
-Data saved through the data store stays where it is, and the app's pages keep using it with the same script, so nothing moves and nothing is lost. Files left at the root are no longer served. `public/index.html` keeps answering `/` ahead of the starting project's home route, so the page looks the same right after the change. Once the site needs app features on that page, rebuild it as the home route in `app/routes/home.tsx`, then delete `public/index.html` with `delete_site_files`, since a patch cannot delete. Until then the old page keeps answering `/`. `404.html` is no longer the not-found page. A site that already has a `package.json` is refused.
+Data saved through the data store stays where it is, and the pages keep reaching it through Artifen's `/__artifen/data.js`, so nothing moves and nothing is lost. `public/index.html` keeps answering `/` ahead of the starting project's home route, so the page looks the same right after the change. Once the site needs app features on that page, rebuild it as the home route in `app/routes/home.tsx`, then delete `public/index.html` with `delete_site_files`, since a patch cannot delete. Until then the old page keeps answering `/`. `404.html` is no longer the not-found page.
 
 ## Page Titles And Link Previews
 

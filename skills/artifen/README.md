@@ -1,6 +1,6 @@
 # artifen
 
-An Agent Skill that teaches an agent to build and host sites on [Artifen](https://preview.artifen.app): when to put something online there, how to start from plain files or the full-stack starting app, change files without losing anyone's work, publish, go back to an earlier version, and recover from errors.
+An Agent Skill that teaches an agent to build and host sites on [Artifen](https://preview.artifen.app): when to put something online there, how to start from plain files or the full-stack starting project, change files without losing anyone's work, publish, go back to an earlier version, and recover from errors.
 
 | File | What it covers |
 | --- | --- |

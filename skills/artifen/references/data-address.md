@@ -10,7 +10,7 @@ Every request carries `Authorization: Bearer <key>`, and every change also carri
 ## Tables
 
 - **Read:** `GET /__artifen/db/<table>`. Its query takes:
-  - `where`: a JSON list of conditions, `[{"column":"settled","op":"eq","value":false}]`, with the same ops as `read_site_rows`.
+  - `where`: a JSON list of conditions, `[{"column":"id","op":"gt","value":100}]`, with the same ops as `read_site_rows`.
   - `order_by` and `direction`.
   - `limit`: 100 by default, at most 1,000.
   - `cursor`.
@@ -27,7 +27,7 @@ Every request carries `Authorization: Bearer <key>`, and every change also carri
 ## Saved Data
 
 - **List:** `GET /__artifen/data/<collection>`. Its query takes:
-  - `where`: a JSON list of filters on top-level fields, `[{"field":"room","op":"eq","value":"lab"}]`, each field named with letters, digits, and `_`, not starting with a digit, so save the fields to filter on under such names. `eq` with `null` keeps entries where the field is missing or null, and `ne` with `null` keeps those where it is set. Any other comparison holds only between values of one JSON type.
+  - `where`: a JSON list of filters on top-level fields, `[{"field":"name","op":"eq","value":"a"}]`, each field named with letters, digits, and `_`, not starting with a digit, so save the fields to filter on under such names. `eq` with `null` keeps entries where the field is missing or null, and `ne` with `null` keeps those where it is set. Any other comparison holds only between values of one JSON type.
   - `direction`.
   - `limit`: 50 by default, at most 100.
   - `cursor`.
@@ -58,9 +58,9 @@ Use the site's published address and a key the person keeps in their script's ow
 
 ```sh
 SITE=https://<name>-<id>.artifen.site
-curl -s "$SITE/__artifen/data/readings?direction=desc&limit=10" -H "Authorization: Bearer $DATA_KEY"
+curl -s "$SITE/__artifen/data/items?direction=desc&limit=10" -H "Authorization: Bearer $DATA_KEY"
 curl -s -X POST "$SITE/__artifen/data" -H "Authorization: Bearer $DATA_KEY" -H "Artifen-Data: 1" \
-  -H "Content-Type: application/json" -d '{"writes":[{"op":"add","collection":"readings","value":{"room":"lab","celsius":21.5}}]}'
+  -H "Content-Type: application/json" -d '{"writes":[{"op":"add","collection":"items","value":{"name":"a","count":1}}]}'
 ```
 
 Every row of a table, a page at a time:
@@ -70,7 +70,7 @@ const rows = [];
 let cursor = null;
 do {
   const query = new URLSearchParams({ limit: "500", ...(cursor === null ? {} : { cursor }) });
-  const response = await fetch(`${process.env.SITE}/__artifen/db/readings?${query}`, { headers: { authorization: `Bearer ${process.env.DATA_KEY}` } });
+  const response = await fetch(`${process.env.SITE}/__artifen/db/items?${query}`, { headers: { authorization: `Bearer ${process.env.DATA_KEY}` } });
   const page = await response.json();
   if (!response.ok) throw new Error(`${page.error.code}: ${page.error.message}`);
   rows.push(...page.rows);

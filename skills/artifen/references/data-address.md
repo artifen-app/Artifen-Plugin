@@ -21,7 +21,7 @@ Every request carries `Authorization: Bearer <key>`, and every change also carri
   - `{ "op": "update", "table", "where", "set" }`
   - `{ "op": "delete", "table", "where" }`
 
-  It answers `{ "ok": true, "results": [{ "changes", "rowid" }], "rows_written" }`.
+  It answers `{ "ok": true, "results": [{ "changes", "rowid" }], "rows_written" }`. Each write's `changes` is the rows it inserted, updated, or deleted, and `rows_written` adds them up. The site's usage can count more rows for the same batch, since it also counts the index entries, the rows triggers write, and the sequence a table with `AUTOINCREMENT` keeps.
 - **Large integers:** an integer past 9007199254740991 either way, larger or below -9007199254740991, comes and goes as `{ "integer": "<digits>" }`.
 
 ## Saved Data

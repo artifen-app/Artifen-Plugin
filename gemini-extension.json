@@ -1,6 +1,6 @@
 {
   "name": "artifen",
-  "version": "0.1.27-local.5013246f46ea",
+  "version": "0.1.28-local.559509e971cb",
   "description": "Build and host sites on Artifen, from one HTML page to a full-stack app with a database, sign-in, files, email, AI, and payments. Bundles the Artifen skill and connects the Artifen MCP server.",
   "mcpServers": {
     "artifen": {

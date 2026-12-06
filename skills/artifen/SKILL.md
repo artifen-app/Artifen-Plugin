@@ -4,7 +4,7 @@ description: "Use when building, publishing, updating, or fixing a site, web app
 license: "Apache-2.0"
 metadata:
   author: "Leeor Nahum"
-  version: "0.1.18"
+  version: "0.1.19"
 ---
 
 # Artifen
@@ -161,7 +161,7 @@ Archiving tidies and deleting frees room. `update_site` with `archived: true` ar
 
 ## With A Shell
 
-When you can run commands, `npx artifen` sends local files and whole folders, and `git clone` and `git push` work on a site's source, where each push makes a version and builds it. Read [the shell reference](references/shell.md) before using either.
+When you can run commands, `npx artifen` sends local files and whole folders. `git clone` and `git push` also work on a site's source, with a credential from `create_site_git_credential`, and each push that moves `main` makes a version and builds it. Read [the shell reference](references/shell.md) before using either.
 
 ## When Something Does Not Fit
 

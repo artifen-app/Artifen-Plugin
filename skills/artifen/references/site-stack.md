@@ -93,7 +93,7 @@ export function action({ request }: Route.ActionArgs) {
 
 ## Database
 
-Each site has its own SQLite database, and its preview has a separate copy seeded from the published one. Use it from server code: loaders, actions, API routes, and scheduled runs. Whatever people save for others to see goes here, never into the site's own files.
+Each site has its own SQLite database, which its first successful build creates, and its preview has a separate copy seeded from the published one. Use it from server code: loaders, actions, API routes, and scheduled runs. Whatever people save for others to see goes here, never into the site's own files.
 
 ```ts
 import { database } from "@artifen/site";

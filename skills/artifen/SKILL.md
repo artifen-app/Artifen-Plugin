@@ -4,7 +4,7 @@ description: "Use when building, publishing, updating, or fixing a site, web app
 license: "Apache-2.0"
 metadata:
   author: "Leeor Nahum"
-  version: "0.1.19"
+  version: "0.1.20"
 ---
 
 # Artifen
@@ -58,7 +58,7 @@ Build what Artifen offers whenever the request implies it, without waiting for t
    - With `files`, send `index.html` and every file the site needs in one call, up to 200 files. A site of more goes up with `npx artifen` (`references/shell.md`), or in later calls to `write_site_file` or `apply_site_patch`. Keep `package.json` out of the root, since it turns the site into an app that must build, and keep out TypeScript, JSX, Sass, and other files only a build can serve, which fail the build. There is no fallback page, so a client-side router needs hash routes or one HTML file per route. A `404.html` becomes the not-found page.
    - A page becomes a live app at its own address with one `apply_site_patch` call with `add_starting_project: true`, which moves its files under `public/` as they are and adds Artifen's starting project, titled with the site's title. Read [the site stack](references/site-stack.md) before doing it, and tell the person first, as above.
    - With `template`, files sent with the create replace the template's files at the same paths, so create it with none or only new files. The starting project is a bare skeleton with one home page, so read [the site stack](references/site-stack.md) before writing any code for it.
-4. Check `change.build` in the result (see Every Change Builds), then give the person `site.url`.
+4. Check `change.build` in the result (see Every Change Builds), and give the person `site.url` once its build has succeeded.
 
 Each `create_site` call makes another site, so after a failure that may have landed, call `list_sites` before trying again, and carry on with the site if it exists.
 
@@ -84,13 +84,16 @@ To find a site the person means, call `list_sites` with words from it as `query`
 Every change returns `build` with a `status`:
 
 - `succeeded`: `url` in the result serves the change.
-- `failed`: the change is saved as a version, and the address keeps serving its last working version. Each entry in `build.errors` names the `step` that failed, the `file`, `line`, and `message`. Fix them and send the fix as the next change.
-- `queued` or `running`: not finished. Check `latest_build` from `read_site`, or `read_site_logs` with `source: "build"`, before telling the person it works.
+- `failed`: the change is saved as a version, and the address keeps serving its last working version. Each entry in `build.errors` names the `step` that failed, the `file`, `line`, `message`, and sometimes a `rule`.
+  - An entry with a `file`: fix what it names and send the fix as the next change.
+  - `rule` `deploy_try_again`: nothing in the files caused it, Artifen could not finish the build. A change's build was already built again once by Artifen, so the next change that edits a file builds the site again, since the same files sent again make no build. A publish that failed this way can be published again.
+  - `rule` `deploy_fault`: a fault on Artifen's side that trying again may not clear. Tell the person, and if the next change that edits a file fails the same way, stop and tell them.
+- `queued` or `running`: not finished. A change usually answers within a minute, and a live app's build often takes longer, so it can still be going when the answer comes. `queued` means it waits its turn or has not been seen to start yet, and `running` that it has started. Its log is complete once it finishes, so read it with `read_site_logs` then. Check that build about every 30 seconds with `read_site_logs`, `source: "build"`, and its `build_id`, following `covered_by` when it names another build, until it finishes, and tell the person it is still building until it succeeds.
 - `superseded`: this change was not deployed by this build. When `build.covered_by` is null, a newer change reached the address first. Otherwise `covered_by` names the build that carries this change, with that build's status:
   - `succeeded`: the address serves the change.
   - `failed`: read that build's errors with `read_site_logs` and `source: "build"`, and send a fix as the next change.
-  - `queued` or `running`: read the site again with `read_site` until its build finishes, before telling the person it works.
-  - `superseded`: a newer build took its place. Read `latest_build` from `read_site`.
+  - `queued` or `running`: check that build with `read_site_logs`, `source: "build"`, and its `build_id` until it finishes, before telling the person it works.
+  - `superseded`: a newer build took its place. Follow that build's own `covered_by` the same way, with `read_site_logs` and its `build_id`.
 
 ## Files That Are Not Text
 

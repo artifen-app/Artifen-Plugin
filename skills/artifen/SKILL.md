@@ -4,7 +4,7 @@ description: "Use when building, publishing, updating, or fixing a site, web app
 license: "Apache-2.0"
 metadata:
   author: "Leeor Nahum"
-  version: "0.1.17"
+  version: "0.1.18"
 ---
 
 # Artifen
@@ -26,7 +26,7 @@ When the person asks for something added to a site they already have, find it wi
 - A Next.js site, or one made with another server framework, is ported to the starting project: its pages become routes, and its API routes become loaders and actions.
 - Each request to a live app gets at most 30 seconds of CPU time, and nothing of the site's runs between requests except its scheduled jobs, so a long or heavy job runs somewhere else that the site calls (`references/limits.md`).
 - A version of a site holds at most 1,000 files and 1,000 folders.
-- The plan of whoever pays for a workspace sets how many sites, live apps, and builds a day its sites have, and how much storage, email, and AI they use, shared across every workspace that person pays for. Read the allowances from results and errors, never from memory.
+- The plan of whoever pays for a workspace sets how many sites, live apps, changes a day, and builds a day its sites have, and how much storage, email, and AI they use, shared across every workspace that person pays for. Read the allowances from results and errors, never from memory.
 
 ## Use What The Request Needs
 

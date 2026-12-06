@@ -15,14 +15,14 @@ Add `--json` to get exactly one JSON document on standard output, the result or 
 | Create a site from a folder | `npx --yes artifen sites create ./my-site --workspace <workspace id> --title "My site"` |
 | Create a site from the template | `npx --yes artifen sites create --template --workspace <workspace id> --title "My app"` |
 | Write files or a folder into a site | `npx --yes artifen files write <site> ./dist` |
-| Put one local file at a path | `npx --yes artifen files upload <site> images/photo.jpg ./photo.jpg` |
+| Put one local file at a path | `npx --yes artifen files upload <site> <path> <file>` |
 | Save a file exactly, binary included | `npx --yes artifen files read <site> <path> --out <file>` |
 | Publish the preview | `npx --yes artifen sites publish <site>` |
-| Read a live app's table, a page at a time | `npx --yes artifen rows read <site> <table> --where '{"column":"settled","op":"eq","value":false}'` |
+| Read a live app's table, a page at a time | `npx --yes artifen rows read <site> <table> --where '{"column":"id","op":"gt","value":100}'` |
 | Write a batch of rows, all or none | `npx --yes artifen rows write <site> writes.json` |
 | Make a Git credential | `npx --yes artifen git credential <site>` |
 | Call a private site from here | `curl -H "Artifen-Site-Key: $(npx --yes artifen keys temporary <site>)" https://<site address>/api/...` |
-| Make a key for a script elsewhere or a scheduled job | `npx --yes artifen keys create <site> "Nightly import"`, shown once |
+| Make a key for a script elsewhere or a scheduled job | `npx --yes artifen keys create <site> "<what it is for>"`, shown once |
 
 A `<site>` is a site's 8-character ID or any of its addresses. `sites create` starts from exactly the files sent, and `sites create --template` from the template, where files given on top replace the template's files at the same paths. To build on the template locally, create it with no files, then clone it. A clone cannot install or type-check on its own, since `@artifen/site` comes with each build: push, and read the build's errors. Never add `@artifen/site` to `package.json`.
 

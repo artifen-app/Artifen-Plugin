@@ -4,7 +4,7 @@ description: "Use when building, publishing, updating, or fixing a site, web app
 license: "Apache-2.0"
 metadata:
   author: "Leeor Nahum"
-  version: "0.1.12"
+  version: "0.1.14"
 ---
 
 # Artifen
@@ -32,9 +32,9 @@ When the person asks for something added to a site they already have, find it wi
 
 Build what Artifen offers whenever the request implies it, without waiting for the person to name it:
 
-- **Sign-in**, when people keep something of their own, or only some people may see or change something: the site's visitor sign-in, or its members, the people it is shared with. A site for a known group, such as a club, a team, or a family, stays private and is shared with them in the Artifen app, so everyone who opens it comes in as a member, signing in with their Artifen account if they are not already, and types nothing into the site. A live app's `visitor()` gives each one's `id` and, when they have one, their `name`. A page's `artifen.me()` gives the `id` and `role` but no name, so a page that shows who did what asks each person for a name once and saves it against that `id`.
-- **Saved data**, when people save or share anything with each other, such as votes, sign-ups, scores, or posts: the data store for a page, the database for a live app, never the site's own files. A live app's pages show data others can change through a live query, so it updates without a refresh.
-- **Email**, when a form should reach someone, such as a contact or booking form: Artifen's email from a live app's code, never a `mailto:` link, which only opens the visitor's own mail app. A site that must stay a page saves such submissions in the data store instead, in a collection whose rules let only its owner read it through the site, though the site's Editors can still read every entry through Artifen's tools.
+- **Sign-in**, when people keep something of their own, or only some people may see or change something: the site's visitor sign-in, or its members, the people it is shared with. A site for particular people stays private and is shared with them in the Artifen app, so everyone who opens it comes in as a member, signing in with their Artifen account if they are not already, and types nothing into the site. A live app's `visitor()` gives each one's `id` and, when they have one, their `name`. A page's `artifen.me()` gives the `id` and `role` but no name, so a page that shows who did what asks each person for a name once and saves it against that `id`.
+- **Saved data**, when people save anything that others see or change: the data store for a page, the database for a live app, never the site's own files. A live app's pages show data others can change through a live query, so it updates without a refresh.
+- **Email**, when what someone sends through a form should reach a person: Artifen's email from a live app's code, never a `mailto:` link, which only opens the visitor's own mail app. A site that must stay a page saves what is sent in the data store instead, in a collection whose rules let only its owner read it through the site, though the site's Editors can still read every entry through Artifen's tools.
 - **Files, AI, and payments**, from `@artifen/site` in a live app, and **scheduled jobs**, from its `scheduled` handler.
 
 [The site stack](references/site-stack.md) shows each of these in a live app, and [page data](references/page-data.md) shows saved data and sign-in on a page.
@@ -46,10 +46,10 @@ Build what Artifen offers whenever the request implies it, without waiting for t
 
    | The site | `start_from` |
    | --- | --- |
-   | A page: a slideshow, a game, a calculator, a list people check off, a poll, a sign-up sheet. It runs in the browser, and it can save entries through Artifen's data store and sign people in | `files`: plain HTML, CSS, and JavaScript, served exactly as sent, with no build |
+   | A page: it runs in the browser, and it can save entries through Artifen's data store and sign people in | `files`: plain HTML, CSS, and JavaScript, served exactly as sent, with no build |
    | A live app: it has logic of its own, such as pages made on request, its own database tables and queries beyond saving entries, payments, scheduled jobs, email, AI, or its own API or MCP endpoint | `template`: Artifen's starting project, React Router with server rendering, Tailwind, and a database |
 
-   Data a page saves for other people, such as check-offs, votes, notes, or sign-ups, goes in the data store, as [page data](references/page-data.md) shows, and the site stays a page. Never write it into the site's own files, where your next edit would collide with it. What one visitor keeps only for themselves can stay in their browser's own storage.
+   Data a page saves for other people goes in the data store, as [page data](references/page-data.md) shows, and the site stays a page. Never write it into the site's own files, where your next edit would collide with it. What one visitor keeps only for themselves can stay in their browser's own storage.
 
    With the person, say page or live app, never template, server code, or database. Pages and live apps both count toward a plan's sites, and only live apps toward its live apps. Before building a live app, or a change that turns a page into one, tell the person in plain words that it becomes one of their plan's live apps, that the Artifen app shows how many their plan has in use, and that once the plan's number is reached, the live app used least recently is archived to make room. Prefer a page when it does what they asked.
 
@@ -101,6 +101,7 @@ Every change returns `build` with a `status`:
 | Attached to the conversation, in a host that hands attachments to tools | `attachment_index`, its position in `attachments` |
 | On the person's computer, when you cannot run commands | A link from `create_site_upload`, which the person opens to choose the file. It lands as a new version |
 | On a computer where you can run commands, or a whole folder | The command line, as [the shell reference](references/shell.md) shows |
+| On a computer where you can run commands but not `npx artifen` | A link from `create_site_upload` with `path`, one file each, sent with `curl --fail-with-body -sS -X PUT --data-binary "@<file>" "<url>"` to its `url`. Its answer holds the change, whose `change.build` reads as [Every Change Builds](#every-change-builds) says |
 
 Images, fonts, audio, video, and PDFs never travel as `content`. Never put base64 or a `data:` URL in `content`, and never pass a local path or a host's file ID as `source_url`.
 
@@ -134,13 +135,13 @@ Every change is a version. `list_site_versions` lists them newest first, with bo
 
 A site open only to its people, such as a private live app, answers a script or another agent that sends a site key in the `Artifen-Site-Key` header on the site's own address, as the person the key belongs to. The site's code sees that person as a member and never sees the key. Keep the site private for this rather than opening it to anyone with the link. Keys are for requests from scripts and servers: a browser page on another address cannot send one to a private site, and a key opens no live connection and posts no comment in the person's name.
 
-- For a script that runs elsewhere or on a schedule, such as a job that pushes data every night, `create_site_key` makes a key with a name saying what it is for. It is shown only in that result. Give it to the person once, to store where the script reads it, such as the script's own secret store, and never write it into the site's files. It lasts 90 days unless `expires_in_days` says otherwise. `list_site_keys` shows each key with when it was last used, and `delete_site_key` ends one. A key you make this way ends if the person disconnects this agent app, so for a job that must outlive this connection, the person makes the key in the site's settings in the Artifen app.
+- For a script that runs elsewhere or on a schedule, `create_site_key` makes a key with a name saying what it is for. It is shown only in that result. Give it to the person once, to store where the script reads it, such as the script's own secret store, and never write it into the site's files. It lasts 90 days unless `expires_in_days` says otherwise. `list_site_keys` shows each key with when it was last used, and `delete_site_key` ends one. A key you make this way ends if the person disconnects this agent app, so for a job that must outlive this connection, the person makes the key in the site's settings in the Artifen app.
 - For requests you make yourself now, `create_temporary_site_key` gives a key for the next hour with nothing to keep. Make one and reuse it for the hour. On the command line, `npx artifen keys temporary <site>` prints the same key again until ten minutes before it expires.
-- A key carries at most its person's role, which `role` can lower, such as `viewer` for a script that only reads. Each request is checked against that person's access at that moment, so removing them from the site ends their keys for good, and so does disconnecting the agent app that made them. Requests with keys are rate limited per key and per site. A refused key answers `site_key_invalid`.
+- A key carries at most its person's role, which `role` can lower, such as `viewer` for a script that only reads. Each request is checked against that person's access at that moment, so removing them from the site ends their keys for good, and so does disconnecting the agent app that made them. Requests with keys are rate limited per key and per site. A refused key answers `site_key_invalid`, and so does a request with no key and no sign-in, with `details.reason` `missing`.
 
 ## Scripts And Devices Reaching A Site's Data
 
-A data key lets a script, a device such as a microcontroller, or a phone shortcut read or change the published site's data from outside its pages, whatever the site's access level. It is sent as `Authorization: Bearer <key>` on the site's own address, at `/__artifen/db` for a live app's tables and `/__artifen/data` for a page's saved data, and reaches the published site only, never the preview. A data key belongs to the site rather than to a person, so only the site's Owner makes one, and it keeps working whoever the site is shared with.
+A data key lets a script, a device, or a phone shortcut read or change the published site's data from outside its pages, whatever the site's access level. It is sent as `Authorization: Bearer <key>` on the site's own address, at `/__artifen/db` for a live app's tables and `/__artifen/data` for a page's saved data, and reaches the published site only, never the preview. A data key belongs to the site rather than to a person, so only the site's Owner makes one, and it keeps working whoever the site is shared with.
 
 - `create_site_data_key` makes one with a name saying what holds it and `permissions`: `read_data`, `write_data`, or both. Give it only what the script needs. It lasts 90 days, to the end of that UTC day, unless `expires_in_days` is 30, 365, or null for no expiry. It is shown only in that result. Give it to the person once, to store where the script or device reads it, and never write it into the site's files.
 - Artifen emails 7 days before it expires, a day before, and when it does: its maker while they are an Owner of the site, otherwise the person who pays for its workspace while they are one. So tell the person the expiry date yourself too. In a key's last 7 days, every answer on the data address carries an `Artifen-Key-Expires` header with its expiry as an ISO time, which a script can log or alert on. `renew_site_data_key` makes a new key with the same name and permissions, and the old one keeps working for up to 7 days beside it, so the script moves to the new one within that time. An expired key stays listed for 30 days, and renewing it then makes its replacement at once.

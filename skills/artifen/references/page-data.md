@@ -1,6 +1,6 @@
 # Saving Data From A Page
 
-A plain page can save and read data, such as votes, check-offs, notes, or sign-ups, through Artifen's data store, with no code of its own on the server. It stays a page, not a live app. Keep entries in the store, never in the page's own files, where your next edit would overwrite them. When the site needs more than saving and reading entries under these rules, such as totals worked out on the server, it is a live app instead.
+A plain page can save and read data through Artifen's data store, with no code of its own on the server. It stays a page, not a live app. Keep entries in the store, never in the page's own files, where your next edit would overwrite them. When the site needs more than saving and reading entries under these rules, such as totals worked out on the server, it is a live app instead.
 
 ## Rules File
 
@@ -9,20 +9,20 @@ A plain page can save and read data, such as votes, check-offs, notes, or sign-u
 ```json
 {
   "collections": {
-    "votes": { "read": "everyone", "write": "everyone", "edit": "own" },
-    "board": { "read": "signed_in", "write": "signed_in", "edit": "any" },
-    "notes": { "read": "signed_in", "write": "signed_in", "scope": "person" }
+    "items": { "read": "everyone", "write": "everyone", "edit": "own" },
+    "shared": { "read": "signed_in", "write": "signed_in", "edit": "any" },
+    "personal": { "read": "signed_in", "write": "signed_in", "scope": "person" }
   }
 }
 ```
 
 - `read` and `write` are each `everyone`, `signed_in` (anyone signed in, through the site's visitor sign-in or as a member), or a member role, `viewer`, `commenter`, `editor`, or `owner`, which admits that role and the ones above it.
 - `edit` says who may change or remove an entry in a `site` collection that people other than Editors and Owners can write, that is, whose `write` is `everyone`, `signed_in`, `viewer`, or `commenter`. Such a collection must set it, and the build fails without it, naming both choices:
-  - `own`: each person changes or removes only the entries they added while signed in. Use it wherever entries belong to whoever added them, such as votes, sign-ups, guestbook notes, or anything a stranger must not overwrite or wipe. An entry added while signed out names no one, so only an Editor or Owner changes it, and a signed-out visitor cannot change or remove even what they added. A guest who signs in again counts as someone new. Use `add`, never a fixed ID, since whoever saves an ID first holds it.
-  - `any`: anyone allowed to write changes or removes any entry. Use it only where the people who can write are meant to work on the same entries together, such as a shared checklist or a board a team keeps, since anyone allowed can then overwrite or remove what others saved.
+  - `own`: each person changes or removes only the entries they added while signed in. Use it wherever entries belong to whoever added them, so no one else overwrites or removes them. An entry added while signed out names no one, so only an Editor or Owner changes it, and a signed-out visitor cannot change or remove even what they added. A guest who signs in again counts as someone new. Use `add`, never a fixed ID, since whoever saves an ID first holds it.
+  - `any`: anyone allowed to write changes or removes any entry. Use it only where the people who can write are meant to work on the same entries together, since anyone allowed can then overwrite or remove what others saved.
 - Editors and Owners change and remove every entry of a collection they can write, whatever `edit` says. A `site` collection that only Editors or Owners can write takes no `edit`, and neither does a `person` collection. The build fails on either one that sets it.
-- To count something anyone can add to, such as votes, add one entry each and count the entries. That does not hold anyone to one vote, and the data store cannot, since a guest who signs in again counts as someone new. A live app can.
-- For a list people check off, use a `signed_in` collection with `edit: "own"`, add one entry per check, and remove it to uncheck. `signed_in` includes guests who only gave a name. For "anyone can send, only I can read", use `write: "everyone"`, `read: "owner"`, and `edit: "own"`.
+- To count what people add, add one entry each and count the entries. That does not hold anyone to one entry, and the data store cannot, since a guest who signs in again counts as someone new. A live app can.
+- For something each person marks and unmarks, use a `signed_in` collection with `edit: "own"`, add one entry per mark, and remove it to unmark. `signed_in` includes guests who only gave a name. For "anyone can send, only I can read", use `write: "everyone"`, `read: "owner"`, and `edit: "own"`.
 - `scope` is `site` (the default), one set every allowed person shares, or `person`, a set of its own for each signed-in person, which never takes `everyone`.
 - Collection names start with a lowercase letter and use lowercase letters, digits, `-`, and `_`, up to 40 characters, and a site has at most 20.
 
@@ -31,11 +31,11 @@ A plain page can save and read data, such as votes, check-offs, notes, or sign-u
 ```html
 <script src="/__artifen/data.js"></script>
 <script type="module">
-  const votes = artifen.data("votes");
-  const { entries, cursor } = await votes.list({ limit: 50 });
-  await votes.add({ choice: "tea" });
-  const tea = await votes.list({ where: [{ field: "choice", op: "eq", value: "tea" }], direction: "desc" });
-  await artifen.batch([{ op: "add", collection: "votes", value: { choice: "coffee" } }, { op: "remove", collection: "votes", id: entries[0].id }]);
+  const items = artifen.data("items");
+  const { entries, cursor } = await items.list({ limit: 50 });
+  await items.add({ name: "a" });
+  const named = await items.list({ where: [{ field: "name", op: "eq", value: "a" }], direction: "desc" });
+  await artifen.batch([{ op: "add", collection: "items", value: { name: "b" } }, { op: "add", collection: "items", value: { name: "c" } }]);
 </script>
 ```
 

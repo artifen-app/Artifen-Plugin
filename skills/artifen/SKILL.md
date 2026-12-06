@@ -4,7 +4,7 @@ description: "Use when building, publishing, updating, or fixing a site, web app
 license: "Apache-2.0"
 metadata:
   author: "Leeor Nahum"
-  version: "0.1.22"
+  version: "0.1.23"
 ---
 
 # Artifen
@@ -158,7 +158,7 @@ Call `delete_site` only when the person asks to delete the site itself. It moves
 
 ## Transfer A Site
 
-When the person asks to transfer a site to someone else, `transfer_site` sends it either with `to_workspace_id` or with `to_email`. With an email, the person it is sent to takes it into a workspace they own while signed in with that address, once they have confirmed it. When the person owns the destination workspace too, it moves at once. Otherwise it waits up to 30 days and stays where it is until accepted. It keeps its address, files, versions, data, stored files, secrets, custom domains, and insights. Before sending, tell the person what moving ends: the site's keys and data keys, waiting invitations, joining codes, upload links, and Git credentials, so a script using a key needs a new one from the new owner. Its payments go to the destination workspace's own payments account. People it is shared with keep their access, and the person stays on it as an Editor unless they own the destination.
+When the person asks to transfer a site to someone else, `transfer_site` sends it either with `to_workspace_id` or with `to_email`. With an email, the person it is sent to takes it into a workspace they own while signed in with that address, once they have confirmed it. When the person owns the destination workspace too, it moves at once. Otherwise it waits up to 30 days and stays where it is until accepted. It keeps its address, files, versions, data, stored files, secrets, custom domains, and insights. Before sending, tell the person what moving ends: the site's keys and data keys, waiting invitations, joining codes, upload links, and Git credentials, so a script using a key needs a new one from the new owner. Its payments go to the destination workspace's own payments account. People it is shared with keep it. Anyone else in its current workspace loses it unless they are in the new one too. If it has a GitHub link, the link stays only when the GitHub of whoever takes it into the new workspace reaches the repository. The person stays on it as an Editor unless they own the destination.
 
 When the person asks to leave a site, `leave_site` removes them from it, including one they transferred away and stayed on as an Editor. A site they reach through its workspace stays open to them, so leaving it only drops a role of its own that raised them above the workspace's.
 

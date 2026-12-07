@@ -4,7 +4,7 @@ description: "Use when building, publishing, updating, or fixing a site, web app
 license: "Apache-2.0"
 metadata:
   author: "Leeor Nahum"
-  version: "0.1.34"
+  version: "0.1.35"
 ---
 
 # Artifen
@@ -141,7 +141,7 @@ Every change is a version. `list_site_versions` lists them newest first, with bo
 - The app's own pages reach the same tables at `/__artifen/db` on the site's address, for its Editors and Owners: `GET /__artifen/db/<table>` with `where` (JSON), `order_by`, `direction`, `limit`, and `cursor` in the query, and `POST /__artifen/db` with `{ "writes": [...] }` and the header `Artifen-Data: 1`, or `tables()` from `@artifen/site/client`, which sends the same requests.
 - `set_site_secret` stores a key a live app's code reads by name, for the published site (`slot: "live"`), its preview (`slot: "preview"`), or both at once (`slot: "both"`). A private site has only the published one, and `read_site`'s `secrets` shows which slot holds each name. When the person pastes a key into the chat, store it as they ask. Never repeat its value in a reply or write it into a file. `delete_site_secret` removes one, from the published site, the preview, or both.
 - When the person needs a key that is already set, such as to call the same service from somewhere else, `read_site_secret` reads its value back for one slot. It needs the Owner role, and each read is recorded in the site's activity log with who read it and through which agent, so read one only when the task needs the value itself, and pass it on without showing it in a reply. A secret set before Artifen kept a copy of each value answers `not_found` with `details.reason` `value_not_kept`: ask the person to set it again.
-- When the person asks who changed something, `read_site_activity` lists a site's changes newest first, and `read_workspace_activity` a whole workspace's: edits, publishes, sharing, roles, the access level, domains, transfers, archiving, Trash, and sites deleted for good, and every secret set, deleted, or read, each with who, which agent, and when. Never a secret's value or what visitors did. Entries are kept 90 days on Free, a year on Plus, and two years on Pro. Both need the Owner role.
+- When the person asks who changed something, `read_site_activity` lists a site's changes newest first, and `read_workspace_activity` a whole workspace's: edits, publishes, sharing, roles, the access level, domains, the GitHub link and what it brought in, transfers, archiving, Trash, sites deleted for good, every secret set, deleted, or read, and changes to a site's data made with a data key or through these tools, counted by collection or table each hour. Each names who made it in `by`: a person, and which agent, a data key, or GitHub. Never a secret's value, what data says, or what visitors did. Entries are kept 90 days on Free, a year on Plus, and two years on Pro. Both need the Owner role.
 
 ## Scripts And Other Agents On A Private Site
 

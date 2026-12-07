@@ -4,7 +4,7 @@ description: "Use when building, publishing, updating, or fixing a site, web app
 license: "Apache-2.0"
 metadata:
   author: "Leeor Nahum"
-  version: "0.1.32"
+  version: "0.1.33"
 ---
 
 # Artifen
@@ -171,7 +171,7 @@ Any site, a plain page included, can send notifications to the phones and comput
   ```json
   { "name": "<the site's name>", "start_url": "/", "display": "standalone" }
   ```
-- `send_site_alert` sends one from the published site: a `title`, a `body`, the `url` of the page a tap opens as a path, up to two `actions` buttons (shown in Chrome, Edge, and Android, while Safari shows text only), `to` for one person's devices, and `at` to send it later, up to 7 days ahead. `to` is the person's ID on the site, the `id` a live app's code gets for them and the `person` saved data names. `npx artifen alerts send` does the same. A live app's code sends with `alerts.send` from `@artifen/site` (`references/site-stack.md`), and a script or device with a data key holding `send_alerts` posts the same fields to `/__artifen/alerts/send` (`references/data-address.md`).
+- `send_site_alert` sends one from the published site: a `title`, a `body`, the `url` of the page a tap opens as a path, up to two `actions` buttons (shown in Chrome, Edge, and Android, while Safari shows text only), `to` for one person's devices, and `at` to send it later, up to 7 days ahead. A timed alert goes only if its sender may still send it then, and the site has not moved or been restored into another workspace. Otherwise it is dropped, and the sender is not told. `to` is a person's `person_id` from `list_site_people`, refused for someone with no role on the site, or the ID the site knows someone by, starting `v_`, the `id` a live app's code gets for them and the `person` saved data names, such as a visitor signed in to a live app. `npx artifen alerts send` does the same. A live app's code sends with `alerts.send` from `@artifen/site` (`references/site-stack.md`), and a script or device with a data key holding `send_alerts` posts the same fields to `/__artifen/alerts/send` (`references/data-address.md`).
 - Each device an alert reaches counts against the usage budget as a server request. The answer says how many devices it goes to, and a send the budget cannot cover is refused whole. Each call sends another alert. When an answer is lost with `try_again` and `details.outcome` `unknown`, the alert may already have reached every device, so send it again only if it arriving twice is acceptable.
 - Devices turned on in a preview get only the alerts the preview's own code sends. The tool, the command, and data keys send to the published site's devices.
 

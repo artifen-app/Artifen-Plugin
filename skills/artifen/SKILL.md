@@ -4,7 +4,7 @@ description: "Use when building, publishing, updating, or fixing a site, web app
 license: "Apache-2.0"
 metadata:
   author: "Leeor Nahum"
-  version: "0.1.28"
+  version: "0.1.29"
 ---
 
 # Artifen
@@ -64,11 +64,18 @@ Each `create_site` call makes another site, so after a failure that may have lan
 
 ## Who Can Open It
 
-A new site opens only for the members of its workspace and anyone invited to it. Sharing, roles, workspace members, custom domains, linking a site to GitHub, and deleting a site for good are changed in the Artifen app, never by a tool. A tool call that reaches one of them answers `app_only`.
+A new site opens only for the members of its workspace and anyone invited to it.
 
 - Tell the person who can open the site now, from `site.access_level` (`private` is the workspace's members and invited people, `link` is anyone with the link, `public` is anyone, and its published address can be found by search engines, unless its own `robots.txt` says otherwise). A `link` site, every preview, and every staging address ask search engines and other crawlers to stay away and mark every page `noindex`, though an address someone posts elsewhere can still turn up in search.
-- Tell them where to change it: the site's page in the Artifen app, `site.app_url`, under Share. They can invite people by email, open it to anyone with the link, make it public, or let a room of people join with a QR code.
-- When you operate a browser the person is signed in to and they ask you to share the site, you may do it through that same Share dialog.
+- When they ask, change it. `set_site_access_level` opens or closes the site, and while it is `link` or `public` its changes land in its preview until published, so say so. `invite_to_site` emails a person an invitation, as a Viewer unless `role` is `editor`, and `list_site_people` shows who has the site, where each role comes from, and the invitations still waiting, which `cancel_site_invitation` withdraws. `set_site_role` changes a person's role, and `remove_site_person` takes them off the site.
+- Editors invite Viewers. Only Owners invite Editors, change roles, remove people, or change the access level. A workspace's members get their roles from the workspace, which `remove_site_person` does not change.
+- Letting a room of people join with a QR code is done from the Share dialog on the site's page in the Artifen app, `site.app_url`. When you operate a browser the person is signed in to and they ask you to share the site, you may also use that dialog.
+
+## Custom Domains And GitHub
+
+- `list_site_domains` shows a site's custom domains and whether its plan includes them. `add_site_domain` adds one and answers the DNS records the person sets where they manage the domain, and `check_site_domain` checks them again and attaches the domain once they are in place. When another site holds the domain, adding it asks to take it over, which completes once its TXT record proves it, and that site loses the domain, so tell the person. `delete_site_domain` takes a domain off, or cancels a takeover request, with `takeover` as the domain showed it, and the site keeps serving at its own address.
+- `connect_site_github` makes a private repository for the site in the person's GitHub account, pushes its history, and keeps the two in step. It needs their GitHub connection, which `read_github_connection` shows. `read_site_github` shows the link, a notice when the two went separate ways, and why sync stopped. `sync_site_github` asks for a sync now, and `resolve_site_github` settles a notice by keeping GitHub's version or the site's, so tell the person what each keeps. `disconnect_site_github` stops syncing and leaves the repository in their GitHub account.
+- Only a site's Owners manage its domains and GitHub link.
 
 ## Change A Site
 
@@ -168,7 +175,7 @@ Any site, a plain page included, can send notifications to the phones and comput
 
 ## Delete And Restore
 
-Call `delete_site` only when the person asks to delete the site itself. It moves the site to Trash and its address stops serving within about a minute. Tell the person the time in `undo` until which it can come back, and that you or Trash in the Artifen app, under Settings, can bring it back. `restore_site` brings it back with its files, versions, data, and address, and so does Trash in the Artifen app. A site whose workspace was deleted needs `workspace_id`, a workspace where the person may create sites, or Trash in the app, where they choose its new workspace.
+Call `delete_site` only when the person asks to delete the site itself. It moves the site to Trash and its address stops serving within about a minute. Tell the person the time in `undo` until which it can come back, and that you or Trash in the Artifen app, under Settings, can bring it back. `restore_site` brings it back with its files, versions, data, and address, and so does Trash in the Artifen app. A site whose workspace was deleted needs `workspace_id`, a workspace where the person may create sites, or Trash in the app, where they choose its new workspace. `delete_site_permanently` deletes a site in Trash for good, with its files, versions, data, stored files, secrets, and custom domains, and nothing brings it back, so call it only when the person asks for exactly that. A linked GitHub repository stays in their GitHub account.
 
 ## Your Account
 

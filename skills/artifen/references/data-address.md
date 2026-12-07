@@ -80,7 +80,16 @@ do {
 
 The data address with a key is for scripts and devices outside the site, which send these requests themselves, as above. A live app's own server code cannot reach any artifen.site address, its own included: it reaches its tables with `database()` from `@artifen/site`, and `@artifen/site/client` refuses a call from there.
 
-On a site that needs sign-in, a request to the data address with no key answers `data_key_invalid` with `details.reason` `missing`, and a data key sent to any other path answers `data_address_only`, both in JSON, never a sign-in page.
+On a site that needs sign-in, a request to the data address with no key answers `data_key_invalid` with `details.reason` `missing`, and a data key sent to any path but the data address and the alerts address below answers `data_address_only`, both in JSON, never a sign-in page.
+
+## Alerts
+
+A key with `send_alerts` sends a notification to the devices that turned on the published site's alerts: `POST /__artifen/alerts/send` with the alert as JSON, and no `Artifen-Data` header needed. `title` is required, and `body`, `url` (a path on the site), `actions`, `to` (one person's ID on the site), and `at` (an ISO time up to 7 days ahead) are optional. It answers `{ "alert_id", "devices", "at" }`, with `devices` the number it goes to. Each request sends another alert, so when the answer is lost, the alert may already have gone: send it again only if it arriving twice is acceptable.
+
+```sh
+curl -s -X POST "$SITE/__artifen/alerts/send" -H "Authorization: Bearer $DATA_KEY" \
+  -H "Content-Type: application/json" -d '{"title":"Job finished","body":"3 items ready","url":"/items"}'
+```
 
 ## The Same Data Without A Key
 

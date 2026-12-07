@@ -4,12 +4,12 @@ description: "Use when building, publishing, updating, or fixing a site, web app
 license: "Apache-2.0"
 metadata:
   author: "Leeor Nahum"
-  version: "0.1.27"
+  version: "0.1.28"
 ---
 
 # Artifen
 
-Artifen puts what you build online as a site with its own address on `artifen.site`, from one HTML page to a full-stack app with a database, sign-in, files, email, AI, and payments. The tools, the `npx artifen` command line, and the HTTP API reach the same sites under the same rules.
+Artifen puts what you build online as a site with its own address on `artifen.site`, from one HTML page to a full-stack app with a database, sign-in, files, email, alerts, AI, and payments. The tools, the `npx artifen` command line, and the HTTP API reach the same sites under the same rules.
 
 ## Build Here When The Person Wants To Share
 
@@ -144,12 +144,27 @@ A site open only to its people, such as a private live app, answers a script or 
 
 ## Scripts And Devices Reaching A Site's Data
 
-A data key lets a script, a device, or a phone shortcut read or change the published site's data from outside its pages, whatever the site's access level. It is sent as `Authorization: Bearer <key>` on the site's own address, at `/__artifen/db` for a live app's tables and `/__artifen/data` for a page's saved data, and reaches the published site only, never the preview. A data key belongs to the site rather than to a person, so only the site's Owner makes one, and it keeps working whoever the site is shared with.
+A data key lets a script, a device, or a phone shortcut read or change the published site's data from outside its pages, whatever the site's access level, or send its alerts. It is sent as `Authorization: Bearer <key>` on the site's own address, at `/__artifen/db` for a live app's tables, `/__artifen/data` for a page's saved data, and `/__artifen/alerts/send` for an alert, and reaches the published site only, never the preview. A data key belongs to the site rather than to a person, so only the site's Owner makes one, and it keeps working whoever the site is shared with.
 
-- `create_site_data_key` makes one with a name saying what holds it and `permissions`: `read_data`, `write_data`, or both. Give it only what the script needs. It lasts 90 days, to the end of that UTC day, unless `expires_in_days` is 30, 365, or null for no expiry. It is shown only in that result. Give it to the person once, to store where the script or device reads it, and never write it into the site's files.
+- `create_site_data_key` makes one with a name saying what holds it and `permissions`, any of `read_data`, `write_data`, and `send_alerts`. Give it only what the script needs. It lasts 90 days, to the end of that UTC day, unless `expires_in_days` is 30, 365, or null for no expiry. It is shown only in that result. Give it to the person once, to store where the script or device reads it, and never write it into the site's files.
 - Artifen emails 7 days before it expires, a day before, and when it does: its maker while they are an Owner of the site, otherwise the person who pays for its workspace while they are one. So tell the person the expiry date yourself too. In a key's last 7 days, every answer on the data address carries an `Artifen-Key-Expires` header with its expiry as an ISO time, which a script can log or alert on. `renew_site_data_key` makes a new key with the same name and permissions, and the old one keeps working for up to 7 days beside it, so the script moves to the new one within that time. An expired key stays listed for 30 days, and renewing it then makes its replacement at once.
 - `list_site_data_keys` shows each key with what it may do, when it expires, and when it was last used, and `delete_site_data_key` ends one at once. A refused key answers `data_key_invalid`.
 - On a page's saved data, a key reaches every collection, as the site's Owner would, and an entry it adds shows `mine` as true to that key only, not to a key that replaced it. In a collection kept per person a key has no entries of its own: it lists every person's entries, or one person's with `?person=`, and names the `person` of each entry it reads by ID or changes, in the query or in each change of a batch. How a script sends requests there, with examples, paging, batches, and what to do when an answer is lost, is in [the data address reference](references/data-address.md). Every answer carries `Artifen-Key-Expires` in the key's last 7 days, so a script that watches for it can tell the person to renew the key.
+
+## Alerts On People's Devices
+
+Any site, a plain page included, can send notifications to the phones and computers of people who turned its alerts on. Artifen keeps the signing keys and each device, encrypts and sends every alert, and drops devices that are gone, so there is nothing to build or host for it. Offer it when the person wants to know the moment something happens, such as a new order, a score, or a finished job.
+
+- A page turns alerts on with `<script src="/__artifen/alerts.js"></script>` and a button whose click calls `artifen.alerts.on()`, since the browser asks permission only on a click. It answers `on`, `off` when the person closed the browser's question, or `blocked` when they said no, which only their browser's settings undo. `artifen.alerts.off()` turns them off. `artifen.alerts.state()` answers `on`, `off`, `blocked`, or `unsupported` without asking the person, so call it when the page loads to show the right button. It checks with the site, so like `on()` it throws when the site can't be reached: catch that and show alerts as off.
+- Someone signed in on the site turns alerts on as themselves, so an alert can go to just their devices. Only people who may open the site get its alerts: once a site goes private, or someone loses their place on it, their devices stop getting them.
+- They work in Chrome, Edge, and Firefox on a computer and on Android with nothing installed. On an iPhone or iPad they work once the person adds the site to the Home Screen as an app, which needs a web app manifest. When the person wants alerts on an iPhone, write `manifest.webmanifest` with the site's own name, at the top of a page's files or in a live app's `public/`, link it from each page with `<link rel="manifest" href="/manifest.webmanifest">`, and tell them to add the site to the Home Screen from the share menu before turning alerts on:
+
+  ```json
+  { "name": "<the site's name>", "start_url": "/", "display": "standalone" }
+  ```
+- `send_site_alert` sends one from the published site: a `title`, a `body`, the `url` of the page a tap opens as a path, up to two `actions` buttons (shown in Chrome, Edge, and Android, while Safari shows text only), `to` for one person's devices, and `at` to send it later, up to 7 days ahead. `to` is the person's ID on the site, the `id` a live app's code gets for them and the `person` saved data names. `npx artifen alerts send` does the same. A live app's code sends with `alerts.send` from `@artifen/site` (`references/site-stack.md`), and a script or device with a data key holding `send_alerts` posts the same fields to `/__artifen/alerts/send` (`references/data-address.md`).
+- Each device an alert reaches counts against the usage budget as a server request. The answer says how many devices it goes to, and a send the budget cannot cover is refused whole. Each call sends another alert. When an answer is lost with `try_again` and `details.outcome` `unknown`, the alert may already have reached every device, so send it again only if it arriving twice is acceptable.
+- Devices turned on in a preview get only the alerts the preview's own code sends. The tool, the command, and data keys send to the published site's devices.
 
 ## Delete And Restore
 

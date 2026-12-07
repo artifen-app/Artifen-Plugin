@@ -19,7 +19,7 @@ Add `--json` to get exactly one JSON document on standard output, the result or 
 | Save a file exactly, binary included | `npx --yes artifen files read <site> <path> --out <file>` |
 | Publish the preview | `npx --yes artifen sites publish <site>` |
 | Read a live app's table, a page at a time | `npx --yes artifen rows read <site> <table> --where '{"column":"id","op":"gt","value":100}'` |
-| Write a batch of rows, all or none | `npx --yes artifen rows write <site> writes.json` |
+| Write a batch of rows, all or none | `npx --yes artifen rows write <site> writes.json --slot live` |
 | Make a Git credential | `npx --yes artifen git credential <site>` |
 | Call a private site from here | `curl -H "Artifen-Site-Key: $(npx --yes artifen keys temporary <site>)" https://<site address>/api/...` |
 | Make a key for a script elsewhere or a scheduled job | `npx --yes artifen keys create <site> "<what it is for>"`, shown once |
@@ -51,4 +51,4 @@ When a command fails with an authentication error, or with `could not read Usern
 
 Each push that moves `main` makes a new version and builds it, the same as a tool change, and Git prints a `remote:` line saying whether the build started. When it says the build could not start, the next push that moves `main` records it and builds the newest version, and its result appears in `list_site_versions` and `read_site`'s `latest_build`. Pull before you push, since changes made through the tools or the app land as commits too. If the pull stops on a conflict, fix the files, commit, and push. Never force-push: a forced push replaces the site's history and whatever others changed. One push carries at most 64 MB and 50,000 objects. To send a larger history, push an older commit first, for example `git push origin HEAD~50:main` with the same variables and flags as above, then the rest.
 
-A live app's stored file, a large file such as video it serves, goes in with `npx artifen files upload <site> <key> <file> --stored`, up to the plan's max upload size: it is sent in parts, running the command again carries an interrupted upload on, and it is served on the site's own address at `/__artifen/files/<key>`. Add `--preview` for the preview's stored files.
+A live app's stored file, a large file such as video it serves, goes in with `npx artifen files upload <site> <key> <file> --stored`, up to the plan's max upload size. Running the command again carries an interrupted upload on, and it is served on the site's own address at `/__artifen/files/<key>`. Add `--preview` for the preview's stored files.

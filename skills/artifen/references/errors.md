@@ -47,7 +47,7 @@ Every refusal carries `code`, `message`, `hint`, and sometimes `details`. Most r
 
 ### What each `unauthorized` reason means
 
-- **`connection_revoked`:** they disconnected this app under Connected agents in the Artifen app's settings, or signed this command-line sign-in out.
+- **`connection_revoked`:** this app was disconnected, either under Connected agents in the Artifen app's settings or by an agent, or this command-line sign-in was signed out.
   - For the command line, ask them to run `npx artifen login`, which starts a new sign-in, so nothing needs allowing in the app.
   - For any other app, ask them to connect it again from this app's connection settings. An app that signs in as a new app each time comes back as a new connection with nothing to allow. If connecting again is refused, it stays refused until they allow it again under Connected agents. That also lets back in any old copy of its sign-in, including a lost or stolen one, so first ask whether they meant to reconnect it.
 - **`credential_predates_revocation`:** they allowed this app again after it last signed in, so nothing needs changing in the Artifen app, only a new sign-in from this app's connection settings.

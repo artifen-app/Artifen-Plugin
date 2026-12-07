@@ -41,7 +41,7 @@ Every refusal carries `code`, `message`, `hint`, and sometimes `details`. Most r
 | `joining_closed` | Joining a site by code has closed. The person who showed the code opens it again in the Artifen app |
 | `account_closed` | This account was closed. The person signs in with another account |
 | `account_suspended` | This account is suspended. The person writes to the address in the hint |
-| `seat_suspended` | The workspace has more members than its plan admits, so this person's seat is paused. The workspace's Owner frees a seat or changes the plan |
+| `seat_suspended` | This person's seat is paused, since the plan of the person who pays for the workspace covers fewer members, or fewer shared workspaces, than they have now. An Owner frees a seat, or the payer changes their plan |
 | `not_available_yet` | This part of Artifen is not available yet, and nothing changed. Say so, and offer the closest thing that works now |
 | `internal` | Something failed on Artifen's side. Try once more. After a failed `create_site`, list the workspace's sites first, since the site may exist |
 

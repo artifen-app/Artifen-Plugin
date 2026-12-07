@@ -84,7 +84,7 @@ On a site that needs sign-in, a request to the data address with no key answers 
 
 ## Alerts
 
-A key with `send_alerts` sends a notification to the devices that turned on the published site's alerts: `POST /__artifen/alerts/send` with the alert as JSON, and no `Artifen-Data` header needed. `title` is required, and `body`, `url` (a path on the site), `actions`, `to` (one person's ID on the site), and `at` (an ISO time up to 7 days ahead) are optional. It answers `{ "alert_id", "devices", "at" }`, with `devices` the number it goes to. Each request sends another alert, so when the answer is lost, the alert may already have gone: send it again only if it arriving twice is acceptable.
+A key with `send_alerts` sends a notification to the devices that turned on the published site's alerts: `POST /__artifen/alerts/send` with the alert as JSON, and no `Artifen-Data` header needed. `title` is required, and `body`, `url` (a path on the site), `actions`, `to` (the ID the site knows one person by, starting `v_`, as its code and saved data name them), and `at` (an ISO time up to 7 days ahead) are optional. A timed alert goes only if its sender may still send it then, and the site has not moved or been restored into another workspace. Otherwise it is dropped, and the sender is not told. A key may send while it still opens the site with `send_alerts`, so deleting the key stops its timed alerts. It answers `{ "alert_id", "devices", "at" }`, with `devices` the number it goes to. Each request sends another alert, so when the answer is lost, the alert may already have gone: send it again only if it arriving twice is acceptable.
 
 ```sh
 curl -s -X POST "$SITE/__artifen/alerts/send" -H "Authorization: Bearer $DATA_KEY" \

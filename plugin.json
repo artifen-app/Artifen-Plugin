@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "artifen",
-  "version": "0.1.38-preview.987866daef59",
+  "version": "0.1.42-preview.f2f29d193d81",
   "description": "Build and host sites on Artifen, from one HTML page to a full-stack app with a database, sign-in, files, email, alerts, AI, and payments. Bundles the Artifen skill and connects the Artifen MCP server.",
   "author": {
     "name": "Leeor Nahum",
@@ -23,7 +23,7 @@
       "interface": {
         "displayName": "Artifen",
         "shortDescription": "Put what you build online as a site",
-        "longDescription": "Artifen hosts whatever your AI builds, from one HTML page to a full-stack app with a database, sign-in, files, email, alerts, AI, and payments, each at its own address. With this plugin, your AI can create a site in one of your workspaces, change its files, check each build, publish its preview, go back to an earlier version, and read its logs, visitors, and data. A new site opens only for the people you invite, and you choose who else can open it in the Artifen app.",
+        "longDescription": "Artifen hosts whatever your AI builds, from one HTML page to a full-stack app with a database, sign-in, files, email, alerts, AI, and payments, each at its own address. With this plugin, your AI can create a site in one of your workspaces, change its files, check each build, publish its preview, go back to an earlier version, and read its logs, visitors, and data. A new site opens only for the people you invite, until you choose who else can open it.",
         "developerName": "Leeor Nahum",
         "category": "Productivity",
         "websiteURL": "https://preview.artifen.app",

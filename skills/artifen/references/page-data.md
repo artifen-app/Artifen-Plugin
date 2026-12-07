@@ -16,8 +16,8 @@ A plain page can save and read data through Artifen's data store, with no code o
 }
 ```
 
-- `read` and `write` are each `everyone`, `signed_in` (anyone signed in, through the site's visitor sign-in or as a member), or a member role, `viewer`, `commenter`, `editor`, or `owner`, which admits that role and the ones above it.
-- `edit` says who may change or remove an entry in a `site` collection that people other than Editors and Owners can write, that is, whose `write` is `everyone`, `signed_in`, `viewer`, or `commenter`. Such a collection must set it, and the build fails without it, naming both choices:
+- `read` and `write` are each `everyone`, `signed_in` (anyone signed in, through the site's visitor sign-in or as a member), or a member role, `viewer`, `editor`, or `owner`, which admits that role and the ones above it.
+- `edit` says who may change or remove an entry in a `site` collection that people other than Editors and Owners can write, that is, whose `write` is `everyone`, `signed_in`, or `viewer`. Such a collection must set it, and the build fails without it, naming both choices:
   - `own`: each person changes or removes only the entries they added while signed in. Use it wherever entries belong to whoever added them, so no one else overwrites or removes them. An entry added while signed out names no one, so only an Editor or Owner changes it, and a signed-out visitor cannot change or remove even what they added. A guest who signs in again counts as someone new. Use `add`, never a fixed ID, since whoever saves an ID first holds it.
   - `any`: anyone allowed to write changes or removes any entry. Use it only where the people who can write are meant to work on the same entries together, since anyone allowed can then overwrite or remove what others saved.
 - Editors and Owners change and remove every entry of a collection they can write, whatever `edit` says. A `site` collection that only Editors or Owners can write takes no `edit`, and neither does a `person` collection. The build fails on either one that sets it.

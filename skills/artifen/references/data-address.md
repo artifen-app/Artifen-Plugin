@@ -21,7 +21,7 @@ Every request carries `Authorization: Bearer <key>`, and every change also carri
   - `{ "op": "update", "table", "where", "set" }`
   - `{ "op": "delete", "table", "where" }`
 
-  It answers `{ "ok": true, "results": [{ "changes", "rowid" }], "rows_written" }`.
+  It answers `{ "ok": true, "results": [{ "changes", "rowid" }], "rows_written" }`. Each write's `changes` is the rows it inserted, updated, or deleted, and `rows_written` adds them up. The site's usage can count more rows for the same batch, since it also counts the index entries, the rows triggers write, and the sequence a table with `AUTOINCREMENT` keeps.
 - **Large integers:** an integer past 9007199254740991 either way, larger or below -9007199254740991, comes and goes as `{ "integer": "<digits>" }`.
 
 ## Saved Data
@@ -50,7 +50,7 @@ Every request carries `Authorization: Bearer <key>`, and every change also carri
 
 ## When An Answer Is Lost
 
-A change refused with `try_again` and `details.outcome: "unknown"` may have been made, and so may one whose connection broke before any answer. Read what it changes before sending it again, since an insert or an add sent twice is made twice. A read can simply be sent again.
+When the site's data cannot be reached, a request is refused with `unavailable` (status 503) and `details.retry_after_ms`, also sent as `Retry-After`: send it again after that wait, and pause a run that depends on the data while it keeps failing. A read, or a change refused without `details.outcome`, made no change and can be sent again as it is. A change refused with `unavailable` and `details.outcome: "unknown"` may have been made, and so may one whose connection broke before any answer: read what it changes before sending it again, since an insert or an add sent twice is made twice.
 
 ## Examples
 
@@ -80,7 +80,16 @@ do {
 
 The data address with a key is for scripts and devices outside the site, which send these requests themselves, as above. A live app's own server code cannot reach any artifen.site address, its own included: it reaches its tables with `database()` from `@artifen/site`, and `@artifen/site/client` refuses a call from there.
 
-On a site that needs sign-in, a request to the data address with no key answers `data_key_invalid` with `details.reason` `missing`, and a data key sent to any other path answers `data_address_only`, both in JSON, never a sign-in page.
+On a site that needs sign-in, a request to the data address with no key answers `data_key_invalid` with `details.reason` `missing`, and a data key sent to any path but the data address and the alerts address below answers `data_address_only`, both in JSON, never a sign-in page.
+
+## Alerts
+
+A key with `send_alerts` sends a notification to the devices that turned on the published site's alerts: `POST /__artifen/alerts/send` with the alert as JSON, and no `Artifen-Data` header needed. `title` is required, and `body`, `url` (a path on the site), `actions`, `to` (one person's ID on the site), and `at` (an ISO time up to 7 days ahead) are optional. It answers `{ "alert_id", "devices", "at" }`, with `devices` the number it goes to. Each request sends another alert, so when the answer is lost, the alert may already have gone: send it again only if it arriving twice is acceptable.
+
+```sh
+curl -s -X POST "$SITE/__artifen/alerts/send" -H "Authorization: Bearer $DATA_KEY" \
+  -H "Content-Type: application/json" -d '{"title":"Job finished","body":"3 items ready","url":"/items"}'
+```
 
 ## The Same Data Without A Key
 

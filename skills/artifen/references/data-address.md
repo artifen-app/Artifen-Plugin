@@ -50,7 +50,7 @@ Every request carries `Authorization: Bearer <key>`, and every change also carri
 
 ## When An Answer Is Lost
 
-A change refused with `try_again` and `details.outcome: "unknown"` may have been made, and so may one whose connection broke before any answer. Read what it changes before sending it again, since an insert or an add sent twice is made twice. A read can simply be sent again.
+When the site's data cannot be reached, a request is refused with `unavailable` (status 503) and `details.retry_after_ms`, also sent as `Retry-After`: send it again after that wait, and pause a run that depends on the data while it keeps failing. A read, or a change refused without `details.outcome`, made no change and can be sent again as it is. A change refused with `unavailable` and `details.outcome: "unknown"` may have been made, and so may one whose connection broke before any answer: read what it changes before sending it again, since an insert or an add sent twice is made twice.
 
 ## Examples
 

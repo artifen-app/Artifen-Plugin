@@ -4,7 +4,7 @@ description: "Use when building, publishing, updating, or fixing a site, web app
 license: "Apache-2.0"
 metadata:
   author: "Leeor Nahum"
-  version: "0.1.29"
+  version: "0.1.30"
 ---
 
 # Artifen
@@ -32,7 +32,7 @@ When the person asks for something added to a site they already have, find it wi
 
 Build what Artifen offers whenever the request implies it, without waiting for the person to name it:
 
-- **Sign-in**, when people keep something of their own, or only some people may see or change something: the site's visitor sign-in, or its members, the people it is shared with. A site for particular people stays private and is shared with them in the Artifen app, so everyone who opens it comes in as a member, signing in with their Artifen account if they are not already, and types nothing into the site. A live app's `visitor()` gives each one's `id` and, when they have one, their `name`. A page's `artifen.me()` gives the `id` and `role` but no name, so a page that shows who did what asks each person for a name once and saves it against that `id`.
+- **Sign-in**, when people keep something of their own, or only some people may see or change something: the site's visitor sign-in, or its members, the people it is shared with. A site for particular people stays private and is shared with them by inviting them, so everyone who opens it comes in as a member, signing in with their Artifen account if they are not already, and types nothing into the site. A live app's `visitor()` gives each one's `id` and, when they have one, their `name`. A page's `artifen.me()` gives the `id` and `role` but no name, so a page that shows who did what asks each person for a name once and saves it against that `id`.
 - **Saved data**, when people save anything that others see or change: the data store for a page, the database for a live app, never the site's own files. A live app's pages show data others can change through a live query, so it updates without a refresh.
 - **Email**, when what someone sends through a form should reach a person: Artifen's email from a live app's code, never a `mailto:` link, which only opens the visitor's own mail app. A site that must stay a page saves what is sent in the data store instead, in a collection whose rules let only its owner read it through the site, though the site's Editors can still read every entry through Artifen's tools.
 - **Files, AI, and payments**, from `@artifen/site` in a live app, and **scheduled jobs**, from its `scheduled` handler.
@@ -183,6 +183,14 @@ Call `delete_site` only when the person asks to delete the site itself. It moves
 - `list_agent_connections` lists the agent apps and command-line sign-ins connected to the account, and `disconnect_agent_connection` disconnects one, which ends every credential it holds. A command-line sign-in comes back with a new sign-in, but an agent app may need the person to allow it again in the Artifen app, so confirm which one with the person first. The one marked `current` is the one you are using, and disconnecting it ends your own access.
 - `read_github_connection` shows whether the account's GitHub is connected, with `connect_url`, where the person connects it in the Artifen app. `disconnect_github_connection` disconnects it, which stops syncing every site the person linked to GitHub, so confirm first.
 
+## Workspaces
+
+- `list_workspace_members` shows a workspace's members with their roles and whether each seat works, and, to its Owners, the invitations still waiting. `invite_to_workspace` emails a person an invitation with a role, their role on every site of the workspace that gives them no role of its own, and they take a seat on the plan once they join. `cancel_workspace_invitation` withdraws one.
+- `set_workspace_role` changes a member's role, `remove_workspace_member` takes a member out and frees their seat, and `leave_workspace` takes the person out of it themselves. A workspace always keeps an Owner, so its only Owner cannot leave.
+- `update_workspace` renames a workspace. `delete_workspace` deletes it for everyone at once, and it, its members, and its invitations cannot be brought back. Its sites move to Trash, losing the roles given on them and their custom domains, and the person who pays for the workspace can restore each into another workspace for 30 days. Call it only when the person asks to delete the workspace itself.
+- Any member lists a workspace's members and can leave it. Only its Owners change it. A new workspace is made in the Artifen app.
+- `read_workspace_payments` shows whether a workspace's payments account is set up, for test payments in previews and real payments on published sites. The person sets it up themselves, in the Artifen app at `setup_url`.
+
 ## Transfer A Site
 
 When the person asks to transfer a site to someone else, `transfer_site` sends it either with `to_workspace_id` or with `to_email`. With an email, the person it is sent to takes it into a workspace they own while signed in with that address, once they have confirmed it. When the person owns the destination workspace too, it moves at once. Otherwise it waits up to 30 days and stays where it is until accepted. It keeps its address, files, versions, data, stored files, secrets, custom domains, and insights. Moving ends the site's keys and data keys, waiting invitations, joining codes, upload links, and Git credentials, so a script using a key needs a new one from the new owner, and its open payment checkouts. A move into a workspace the person owns happens at once, so tell them what moving ends before making it. A transfer that waits can be cancelled until it is accepted, so send it when asked and tell them in the same reply what moving ends. Its payments then go through the destination workspace's own payments account, and it takes payments only once that account is set up. People it is shared with keep it. Anyone else in its current workspace loses it unless they are in the new one too. The person stays on it as an Editor unless they own the destination.
@@ -205,7 +213,7 @@ When you can run commands, `npx artifen` sends local files and whole folders. `g
 
 Tell the person what matters to them, such as the address, who can open it, and what changed, in plain words. File names, settings, and terms from these references are for your code, not for them, unless they ask.
 
-When a request runs into a limit, an allowance, or something only the app does, say so in a sentence and offer the closest way that works: a plain static version, the work split into smaller pieces or batches, the heavy part run somewhere else that the site calls, the plan that allows it, or the step they take in the app.
+When a request runs into a limit, an allowance, or something that stays with the person, such as a plan change or payments setup, say so in a sentence and offer the closest way that works: a plain static version, the work split into smaller pieces or batches, the heavy part run somewhere else that the site calls, the plan that allows it, or the step they take in the app.
 
 Work within the limits rather than around them: never spread one site over several, make extra sites or accounts, or retry in a loop to get past an allowance or a refusal. Plan allowances change, so read them from results and from an error's `details`, never from memory. At a limit nothing is lost, and things are removed only with the person's agreement. Read [the limits](references/limits.md) when an allowance refuses a call, when a site's pages fail in use, and before building anything long-running.
 

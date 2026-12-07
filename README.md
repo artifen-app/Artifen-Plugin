@@ -60,7 +60,7 @@ Start a new session afterwards so your agent picks up the new skill and tools.
 
 ## What your agent can do
 
-Create sites, change their files, check each build, publish a site's preview, list and restore earlier versions, read build and server logs, query a site's data, store secrets, upload files, archive sites nobody uses, or pin the ones you keep coming back to. Sites in Trash can be restored for 30 days. Who can open a site, custom domains, billing, and deleting a site for good are yours to change in the [Artifen app](http://localhost:3001).
+Create sites, change their files, check each build, publish a site's preview, list and restore earlier versions, read build and server logs, query a site's data, store secrets, upload files, archive sites nobody uses, or pin the ones you keep coming back to. Sites in Trash can be restored for 30 days. It can also share a site, attach custom domains, connect GitHub, and manage your workspaces. A plan change, setting up payments, allowing a disconnected agent app again, and deleting your account stay with you in the [Artifen app](http://localhost:3001).
 
 ## Help
 

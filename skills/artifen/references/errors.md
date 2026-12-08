@@ -63,6 +63,9 @@ A failed build is not a refusal. The change is saved as a new version, the addre
 | `routes` | A module in `app/routes` that `app/routes.ts` does not list |
 | `imports` | An import from `react-router-dom` or `@remix-run/*`. Import from `react-router` |
 | `migrations` | A migration that does not apply after the ones before it, or that uses a statement migrations cannot run |
+| `page` | Only in `build.warnings` of a plain site: a page that went out with a problem a browser shows, named below |
 | `build` | Anything else the build stopped on, including bindings in `wrangler.jsonc` a site does not get, an invalid schedule, an invalid `artifen.data.json`, and, for a site with no `package.json`, a file only a build can serve |
+
+A build that succeeded can still list `build.warnings` for a plain site, each with step `page`: a problem in one of its pages that went out as written, with the `file`, `line`, and `rule` (`page_script_syntax`, `page_script_unclosed`, or `page_after_html`). When there are many, a last entry with no `file` (`page_more`) says how many more the build's log names.
 
 `read_site_logs` with `source: "build"` and the `build_id` gives the whole log.

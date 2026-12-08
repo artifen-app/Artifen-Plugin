@@ -4,7 +4,7 @@ description: "Use when building, publishing, updating, or fixing a site, web app
 license: "Apache-2.0"
 metadata:
   author: "Leeor Nahum"
-  version: "0.1.44"
+  version: "0.1.45"
 ---
 
 # Artifen
@@ -128,7 +128,7 @@ A large file such as video that a live app keeps, served at `/__artifen/files/<k
 
 ## Drafts And Publish
 
-Artifen adds a small Report site link at the bottom right of shared published pages, and a Review link badge at the bottom left of review links, so keep those corners free.
+Artifen adds a Review link badge at the bottom left of review links and, on a Free plan, a small Made with Artifen mark at the bottom right of a site's pages, so keep those corners free. The site's Editors and Owners, while signed in to the site as the app's Open signs them in, also see a compact site bar at the top of its pages, above the page's own content. On a published site anyone with its link can open, its See as a visitor shows the site as Artifen serves it to someone not signed in, with a control at the bottom left to stop. What the browser saved for the site stays, such as its own cookies and storage, so a site with a sign-in of its own may still know the person. `update_site` with `site_bar: false` turns off the bar for everyone on the site, on every plan, when the person asks, and `site_bar: true` turns it back on. Visitors and Viewers never see the bar either way, and on a Free plan the Made with Artifen mark stays when it is off.
 
 While a site is private, every change is published at `site.url` at once. Once the person shares it beyond invited people, each change is a draft: it builds, and the site's address keeps serving the published version. `publish_site` publishes the newest draft by deploying the build it already has, and applies its database migrations to the published data. It answers `try_again` while the draft is still building, and `build_failed` with the draft's errors when it did not build. When it fails, its refusal says whether the address still serves what it served before or may already serve the draft. `nothing_to_publish` means the site is private, so its changes are already published, or no draft is newer than what is published. `create_site_review_link` answers it too, on a private site or one with nothing published yet.
 

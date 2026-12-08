@@ -39,7 +39,7 @@ Every refusal carries `code`, `message`, `hint`, and sometimes `details`. Most r
 | `upload_invalid` | The upload link or staged file was used, expired, or belongs to another site or person. Make a new one and use it once |
 | `transfer_unsupported` | Nothing in the call carries this file's bytes. Send text as `content`, a public file as `source_url`, or make an upload link |
 | `source_unreachable` | Artifen could not fetch `source_url`. Check that the URL is public and answers with the file itself, not a page about it |
-| `joining_closed` | Joining a site by code has closed. The person who showed the code opens it again in the Artifen app |
+| `joining_closed` | The invite link expired or was revoked. Someone with the site makes a new one |
 | `account_closed` | This account was closed. The person signs in with another account |
 | `account_suspended` | This account is suspended. The person writes to the address in the hint |
 | `seat_suspended` | This person's seat is paused, since the plan of the person who pays for the workspace covers fewer members, or fewer shared workspaces, than they have now. An Owner frees a seat, or the payer changes their plan |

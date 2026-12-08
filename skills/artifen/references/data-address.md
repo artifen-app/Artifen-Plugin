@@ -94,8 +94,8 @@ curl -s -X POST "$SITE/__artifen/alerts/send" -H "Authorization: Bearer $DATA_KE
 ## The Same Data Without A Key
 
 You reach this data yourself, as you, with your role on the site:
-- **Tables:** `read_site_rows` and `write_site_rows`, or `npx artifen rows read` and `rows write`.
-- **Saved data:** `read_site_entries` and `write_site_entries`, or `npx artifen entries read` and `entries write`.
+- **Tables:** `read_site_rows` and `write_site_rows`.
+- **Saved data:** `read_site_entries` and `write_site_entries`.
 - **Any read-only query:** `query_site_data`.
 
 Use these to look or fix things now. Make a data key only for something that runs without you.

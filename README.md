@@ -15,17 +15,17 @@ claude plugin install artifen@artifen
 codex plugin marketplace add artifen-app/Artifen-Plugin --ref dev
 codex plugin add artifen@artifen
 
-# Gemini CLI
-gemini extensions install https://github.com/artifen-app/Artifen-Plugin --ref dev
+# Gemini CLI, which then updates it, asking first when an update needs your approval
+gemini extensions install https://github.com/artifen-app/Artifen-Plugin --ref dev --auto-update
 
 # Antigravity CLI
 git clone -b dev https://github.com/artifen-app/Artifen-Plugin artifen-plugin && agy plugin install ./artifen-plugin
 ```
 
-Inside a Claude Code session, `/plugin marketplace add artifen-app/Artifen-Plugin#dev` and `/plugin install artifen@artifen` do the same.
+Inside a Claude Code session, `/plugin marketplace add artifen-app/Artifen-Plugin#dev` and `/plugin install artifen@artifen` do the same. To keep it up to date there, run `/plugin`, open the Marketplaces tab, select `artifen`, and turn auto-update on, since Claude Code leaves it off for plugins outside its own marketplace.
 
 - **Cursor**: clone this repository into `~/.cursor/plugins/local/artifen`, then run Developer: Reload Window.
-- **Claude and ChatGPT on the web**, and any other app that connects MCP servers: add `http://localhost:3003/mcp` as a remote server, as [Connect your AI](http://localhost:3000/connect) shows step by step. This adds the tools without the skill.
+- **Claude and ChatGPT on the web**, and any other app that connects MCP servers: add `http://localhost:3003/mcp` as a remote server, as [Connect your AI](http://localhost:3000/connect) shows step by step. This adds the tools, and the skill where the app loads skills from an MCP server.
 
 ## Sign in
 
@@ -40,6 +40,8 @@ The connection reaches every workspace you belong to and every site shared with 
 
 ## Update
 
+Where updates are not on, update by hand:
+
 ```bash
 # Claude Code
 claude plugin marketplace update artifen
@@ -49,11 +51,14 @@ claude plugin update artifen@artifen
 codex plugin marketplace upgrade artifen
 codex plugin add artifen@artifen
 
-# Gemini CLI
+# Gemini CLI, when installed without --auto-update
 gemini extensions update artifen
 
 # Antigravity CLI
 git -C artifen-plugin pull --ff-only && agy plugin uninstall artifen && agy plugin install ./artifen-plugin
+
+# Cursor
+git -C ~/.cursor/plugins/local/artifen pull
 ```
 
 Start a new session afterwards so your agent picks up the new skill and tools.

@@ -4,7 +4,7 @@ description: "Use when building, publishing, updating, or fixing a site, web app
 license: "Apache-2.0"
 metadata:
   author: "Leeor Nahum"
-  version: "0.1.42"
+  version: "0.1.43"
 ---
 
 # Artifen
@@ -104,12 +104,12 @@ Every change returns `build` with a `status`:
   - An entry with a `file`: fix what it names and send the fix as the next change.
   - `rule` `deploy_try_again`: something on Artifen's side, which the `message` names, stopped the build, and nothing in the files caused it. A change's build was already built again once by Artifen, so the next change that edits a file builds the site again, since the same files sent again make no build. A publish that failed this way can be published again.
   - `rule` `deploy_fault`: a fault on Artifen's side that trying again may not clear. Tell the person, and if the next change that edits a file fails the same way, stop and tell them.
-- `queued` or `running`: not finished. A change usually answers within a minute, and a live app's build often takes longer, so it can still be going when the answer comes. `queued` means it waits its turn or has not been seen to start yet, and `running` that it has started. Its log is complete once it finishes, so read it with `read_site_logs` then. Check that build about every 30 seconds with `read_site_logs`, `source: "build"`, and its `build_id`, following `covered_by` when it names another build, until it finishes, and tell the person it is still building until it succeeds.
+- `queued` or `running`: not finished. A change usually answers within a minute, and a live app's build often takes longer, so it can still be going when the answer comes. `queued` means it waits its turn or has not been seen to start yet, and `running` that it has started. Follow it with `read_site_build` and its `build_id`, with `wait_seconds` at 25 so each call waits for it to finish, following `covered_by` when it names another build, until it finishes, and tell the person it is still building until it succeeds. Its log is complete once it finishes, so read it with `read_site_logs` then. `list_site_builds` lists a site's builds, newest first.
 - `superseded`: this change was not deployed by this build. When `build.covered_by` is null, a newer change reached the address first. Otherwise `covered_by` names the build that carries this change, with that build's status:
   - `succeeded`: the address serves the change.
   - `failed`: read that build's errors with `read_site_logs` and `source: "build"`, and send a fix as the next change.
-  - `queued` or `running`: check that build with `read_site_logs`, `source: "build"`, and its `build_id` until it finishes, before telling the person it works.
-  - `superseded`: a newer build took its place. Follow that build's own `covered_by` the same way, with `read_site_logs` and its `build_id`.
+  - `queued` or `running`: follow that build with `read_site_build` and `wait_seconds` until it finishes, before telling the person it works.
+  - `superseded`: a newer build took its place. Follow that build's own `covered_by` the same way, with `read_site_build` and `wait_seconds`.
 
 ## Files That Are Not Text
 

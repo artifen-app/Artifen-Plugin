@@ -4,7 +4,7 @@ description: "Use when building, publishing, updating, or fixing a site, web app
 license: "Apache-2.0"
 metadata:
   author: "Leeor Nahum"
-  version: "0.1.60"
+  version: "0.1.64"
 ---
 
 # Artifen
@@ -74,7 +74,7 @@ Each `create_site` call makes another site, so after a failure that may have lan
 ## Which Link To Give
 
 - `site.url` is the site itself, the link to give people. It serves the published version to everyone who may open it.
-- `site.app_url` is the site's page in the Artifen app, for sharing it, publishing it, and its settings. Give it only to someone who works on the site, an Editor or Owner (`site.role`). For a Viewer it holds only a way to open or leave the site, so give a Viewer `site.url`. It may be null.
+- `site.app_url` is the site's page in the Artifen app, for sharing it, publishing it, and its settings. It is given only to someone who works on the site, an Editor or Owner, and is null for a Viewer, so give a Viewer `site.url`.
 - `site.review_url`, while a review link is open, shows the newest draft before it is published, to the people the site is shared with and the members of its workspace. Give it to those of them who should see the draft.
 - Judge by the access of the person who gets the link, not your own. Someone with no access to a private site can open neither link, so an Owner or Editor invites them first (Who Can Open It).
 
@@ -94,6 +94,8 @@ A new site opens only for the members of its workspace and anyone invited to it.
 
 - `list_site_domains` shows a site's custom domains and whether its plan includes them. `add_site_domain` adds one and answers the DNS records the person sets where they manage the domain, and `check_site_domain` checks them again and attaches the domain once they are in place. When another site holds the domain, adding it asks to take it over, which completes once its TXT record proves it, and that site loses the domain, so tell the person. `delete_site_domain` takes a domain off, or cancels a takeover request, with `takeover` as the domain showed it, and the site keeps serving at its own address.
 - `connect_site_github` makes a private repository for the site in the person's GitHub account, pushes its history, and keeps the two in step. It needs their GitHub connection, which `read_github_connection` shows. `read_site_github` shows the link, a notice when the two went separate ways, and why sync stopped. `sync_site_github` asks for a sync now, and `resolve_site_github` settles a notice by keeping GitHub's version or the site's, so tell the person what each keeps. `disconnect_site_github` stops syncing and leaves the repository in their GitHub account.
+- The repository has a production branch and a preview branch, which `update_site_github` names. A private site's changes go to production. A link or public site's changes go to preview, publishing moves production up to the published version, and a push straight to production on GitHub is published. When production cannot follow, `read_site_github` says why in `production_held`, and when it offers `choices`, `resolve_site_github` with `production` set keeps the published version on it or publishes its changes, so tell the person which they chose. Each build shows on its commit on GitHub, with its errors.
+- `import_site_github` makes a new site from a repository the person already has on GitHub, linked to it and kept in step. It needs the person to sign in to GitHub on Artifen's import page first, which an agent cannot do for them, so when it says so, give them that page's address and import once they have.
 - Only a site's Owners manage its domains and GitHub link.
 
 ## Change A Site
@@ -225,7 +227,7 @@ When the person asks to transfer a site to someone else, `transfer_site` sends i
 
 When the person asks to leave a site, `leave_site` removes them from it, including one they transferred away and stayed on as an Editor. A site they reach through its workspace stays open to them, so leaving it only drops a role of its own that raised them above the workspace's.
 
-`list_site_transfers` shows what waits, with `direction` `incoming` for a site sent to the person or to a workspace they own. `accept_site_transfer` takes one into a workspace they own, named by `workspace_id` unless it was sent to a workspace, and that workspace's plan must have room for it. A GitHub link stays only when the accepting person's GitHub reaches the repository, and is otherwise removed for them to connect their own. `cancel_site_transfer` cancels one they sent or declines one sent to them. When a waiting transfer's `email_delivery` is `failed`, tell the person to let the recipient know themselves or send it again.
+`list_site_transfers` shows what waits, with `direction` `incoming` for a site sent to the person or to a workspace they own. `accept_site_transfer` takes one into a workspace they own, named by `workspace_id` unless it was sent to a workspace, and that workspace's plan must have room for it. A GitHub link stays only when the person accepts in the Artifen app and shows there, by signing in to GitHub, that their own GitHub reaches the repository. Accepting through you removes it for them to connect their own, so when the site is linked to GitHub and they want to keep the link, ask them to accept in the app. `cancel_site_transfer` cancels one they sent or declines one sent to them. When a waiting transfer's `email_delivery` is `failed`, tell the person to let the recipient know themselves or send it again.
 
 ## Archive And Pin
 

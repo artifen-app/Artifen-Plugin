@@ -4,7 +4,7 @@ description: "Use when building, publishing, updating, or fixing a site, web app
 license: "Apache-2.0"
 metadata:
   author: "Leeor Nahum"
-  version: "0.1.54"
+  version: "0.1.55"
 ---
 
 # Artifen
@@ -186,14 +186,18 @@ Any site, a plain page included, can send notifications to the phones and comput
 
 - A page turns alerts on with `<script src="/__artifen/alerts.js"></script>` and a button whose click calls `artifen.alerts.on()`, since the browser asks permission only on a click. It answers `on`, `off` when the person closed the browser's question, or `blocked` when they said no, which only their browser's settings undo. `artifen.alerts.off()` turns them off. `artifen.alerts.state()` answers `on`, `off`, `blocked`, or `unsupported` without asking the person, so call it when the page loads to show the right button. It checks with the site, so like `on()` it throws when the site can't be reached: catch that and show alerts as off.
 - Someone signed in on the site turns alerts on as themselves, so an alert can go to just their devices. Only people who may open the site get its alerts: once a site goes private, or someone loses their place on it, their devices stop getting them.
-- They work in the usual browsers on a computer and on Android phones with nothing installed. On an iPhone or iPad they work once the person adds the site to the Home Screen as an app, which needs a web app manifest. When the person wants alerts on an iPhone, write `manifest.webmanifest` with the site's own name, at the top of a page's files or in a live app's `public/`, link it from each page with `<link rel="manifest" href="/manifest.webmanifest">`, and tell them to add the site to the Home Screen from the share menu before turning alerts on:
-
-  ```json
-  { "name": "<the site's name>", "start_url": "/", "display": "standalone" }
-  ```
+- They work in the usual browsers on a computer and on Android phones with nothing installed. On an iPhone or iPad they work once the person adds the site to the Home Screen as an app. When the person wants alerts on an iPhone, turn on the site's `installable` with `update_site` if it is off (see Install As An App), and tell them to add the site to the Home Screen from the share menu before turning alerts on.
 - `send_site_alert` sends one from the published site: a `title`, a `body`, the `url` of the page a tap opens as a path, up to two `actions` buttons, which some browsers show and others leave out, `to` for one person's devices, and `at` to send it later, up to 7 days ahead. A timed alert goes only if its sender may still send it then, and the site has not moved or been restored into another workspace. Otherwise it is dropped, and the sender is not told. `to` is a person's `person_id` from `list_site_people`, refused for someone with no role on the site, or the ID the site knows someone by, starting `v_`, the `id` a live app's code gets for them and the `person` saved data names, such as a visitor signed in to a live app. A live app's code sends with `alerts.send` from `@artifen/site` (`references/site-stack.md`), and a script or device with a data key holding `send_alerts` posts the same fields to `/__artifen/alerts/send` (`references/data-address.md`).
 - Each device an alert reaches counts against the usage budget as a server request. The answer says how many devices it goes to, and a send the budget cannot cover is refused whole. Each call sends another alert. When an answer is lost with `try_again` and `details.outcome` `unknown`, the alert may already have reached every device, so send it again only if it arriving twice is acceptable.
 - Devices turned on at a review link get only the alerts the review link's own code sends. The tool and data keys send to the published site's devices.
+
+## Install As An App
+
+In browsers that offer it, people can install a site as an app on a phone or a computer and open it from their home screen or dock in its own window with the site's title and icon. The site's `installable` says whether it is offered: a new live app starts with it on, and a page with it off.
+
+- Turn it on with `update_site`'s `installable` when the person wants the site as an app on their phone or computer, or its alerts on an iPhone, and off when they ask. Artifen then names its install file in the published pages and makes the app's icons from the first icon the home page links, which must be a PNG, JPEG, WebP, or GIF image, best square and at least 512 pixels. An SVG icon cannot be made into one, and a site with no icon gets Artifen's, so for an installable site link such a picture first with `<link rel="icon">`, before any SVG icon.
+- Tell the person where to find it: on a computer, the install button in the address bar or the browser's menu, where the browser offers installing sites, which not every one does. On Android, Install app or Add to Home screen in the browser's menu. On an iPhone or iPad, Add to Home Screen in the share menu.
+- Only the published address installs, never a review link. A site that needs sign-in still asks for it in the installed app, and once the person signs out or loses access, the app opens to sign-in. Pages that link an install file of their own keep theirs.
 
 ## Delete And Restore
 

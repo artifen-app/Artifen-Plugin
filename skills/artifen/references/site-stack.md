@@ -106,6 +106,8 @@ await database().batch([{ sql: "DELETE FROM item_tags WHERE item_id = ?", params
 
 `batch` runs its statements in one transaction.
 
+While a publish applies migrations, writes wait a few seconds for it. One that waits too long fails with `code` `try_again`, and one from the earlier version, still open in a visitor's page, fails with `code` `conflict` and `details.reload`. Neither wrote anything. Show the visitor a message to try again or to reload the page.
+
 Create and change tables only with migrations: a SQL file in `migrations/` for each change, such as `migrations/0001_init.sql`, then `migrations/0002_tags.sql`. A new site has no migrations until you add one. They apply in name order, each once, to the review link's own database when a review link deploys and to the published database when a version is published, and a build fails when one does not apply after the ones before it. Never edit a migration the published data already applied: fix it with a new one. One that failed when publishing applied nothing to the published data, so change it itself, as the error reference says, knowing the review link keeps what the first version did. Leave transaction statements, `ATTACH`, `VACUUM`, and `PRAGMA` out of them, except `PRAGMA defer_foreign_keys = ON`.
 
 ## Live Updates
@@ -178,7 +180,7 @@ Writes through `database()` reach every open page at once. `status` is `live` wh
 - On a site open to anyone, the owner arrives as an unidentified visitor until they sign in as a member. Put a small sign-in link for the owner and other members, such as in the footer, to `/__artifen/member?return=/path`, which signs members in with Artifen when they click it. On a private site and on a review link, everyone who gets in is a member and needs no member link, though `visitor()` can still be null there: treat null as someone not identified.
 - On a site open to anyone, when it has anything a visitor keeps as their own, such as saved items or a profile, give it sign-in, and keep it under the `id` of a visitor signed in with Google, a passkey, or a password: a guest gets a new `id` each time they give their name, so nothing lasting stays with a guest. Link to `/__artifen/visitor/sign-in?return=/path` to sign a visitor in, and to `/__artifen/visitor/sign-out` to sign them out. A sign-out from the site's own pages works by link, form, or request, while one from another site happens only from a person's click, and prefetches are ignored.
 - Link a member to `/__artifen/member/sign-out?return=/path` to sign them out of the site's address. On a site open to everyone they then see it as anyone does, or as the visitor they signed in as. On a private site or a review link, the next page signs them in again while they are signed in to Artifen. Use a plain link or form for any of these, not a router's `<Link>`. `@artifen/site/links` builds the four addresses (`memberSignInUrl`, `memberSignOutUrl`, `visitorSignInUrl`, `visitorSignOutUrl`) and can be imported from a page.
-- `site()` returns `{ siteId, slot, host, appUrl }` for the address serving the request. `appUrl` is the site's page in the Artifen app, for a link that takes its owner there.
+- `site()` returns `{ siteId, slot, host, appUrl }` for the address serving the request, with `slot` `live` on the published site and `review` on its review link. `appUrl` is the site's page in the Artifen app, for a link that takes its owner there.
 
 ## Files, Email, Alerts, AI, And Payments
 

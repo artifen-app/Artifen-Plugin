@@ -5,7 +5,7 @@ A script, a device, or a phone shortcut holding a data key reaches the published
 - `/__artifen/db` holds a live app's database tables.
 - `/__artifen/data` holds a page's saved data: the collections its `artifen.data.json` lists.
 
-Every request carries `Authorization: Bearer <key>`, and every change also carries `Artifen-Data: 1`. A key with `read_data` reads and one with `write_data` changes, and a request its key may not make answers `forbidden` naming the permission in `details.permission`. Send every request to the site's current published address, the `url` that `read_site` gives. A key never reaches the preview, and a redirect from an older name drops the key. Answers are JSON. A refusal is `{ "error": { "code", "message", "hint", "details" } }` with that code's HTTP status (`errors.md`). In the key's last 7 days every answer carries `Artifen-Key-Expires`, so a script that sees it can tell the person to renew the key. Too many requests answer `rate_limited` with `Retry-After`. A change must arrive within 10 seconds, or it is refused with `try_again` and not made.
+Every request carries `Authorization: Bearer <key>`, and every change also carries `Artifen-Data: 1`. A key with `read_data` reads and one with `write_data` changes, and a request its key may not make answers `forbidden` naming the permission in `details.permission`. Send every request to the site's current published address, the `url` that `read_site` gives. A key never reaches the review link, and a redirect from an older name drops the key. Answers are JSON. A refusal is `{ "error": { "code", "message", "hint", "details" } }` with that code's HTTP status (`errors.md`). In the key's last 7 days every answer carries `Artifen-Key-Expires`, so a script that sees it can tell the person to renew the key. Too many requests answer `rate_limited` with `Retry-After`. A change must arrive within 10 seconds, or it is refused with `try_again` and not made.
 
 ## Tables
 
@@ -94,8 +94,8 @@ curl -s -X POST "$SITE/__artifen/alerts/send" -H "Authorization: Bearer $DATA_KE
 ## The Same Data Without A Key
 
 You reach this data yourself, as you, with your role on the site:
-- **Tables:** `read_site_rows` and `write_site_rows`, or `npx artifen rows read` and `rows write`.
-- **Saved data:** `read_site_entries` and `write_site_entries`, or `npx artifen entries read` and `entries write`.
+- **Tables:** `read_site_rows` and `write_site_rows`.
+- **Saved data:** `read_site_entries` and `write_site_entries`.
 - **Any read-only query:** `query_site_data`.
 
 Use these to look or fix things now. Make a data key only for something that runs without you.

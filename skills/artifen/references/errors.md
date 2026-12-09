@@ -69,4 +69,12 @@ A failed build is not a refusal. The change is saved as a new version, the addre
 
 A build that succeeded can still list `build.warnings` for a plain site, each with step `page`: a problem in one of its pages that went out as written, with the `file`, `line`, and `rule` (`page_script_syntax`, `page_script_unclosed`, or `page_after_html`). When there are many, a last entry with no `file` (`page_more`) says how many more the build's log names.
 
+A project built with its own build script fails at `install` or `build` with the last lines of its own command (`INSTALL_FAILED`, `BUILD_FAILED`). Some refusals come before anything runs, each with what to do:
+
+- `SERVER_FRAMEWORK`: the project runs a server Artifen builds only for React Router apps. Port it to the starting project, or, where the message says the framework can, set it to build static files.
+- `ROOT_FOLDER_NEEDED`: the repository holds several projects. Set `build.root_folder` with `update_site` to the one to build.
+- `YARN_UNSUPPORTED`: install with npm or pnpm instead, committing their lockfile, or set `build.install_command` to use one.
+- `BUILD_OUTPUT_MISSING` or `BUILD_OUTPUT_AMBIGUOUS`: set `build.output_folder` to the folder the build writes the files to serve. A folder committed with the site's files is served only when set.
+- `BUILD_OUTPUT_PRIVATE`: the files to serve hold one that looks like it holds a credential, such as `.env`. Keep it out of the output folder, or out of the site's files when they are served as they are.
+
 `read_site_logs` with `source: "build"` and the `build_id` gives the whole log.

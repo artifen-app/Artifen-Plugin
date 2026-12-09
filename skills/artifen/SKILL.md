@@ -4,7 +4,7 @@ description: "Use when building, publishing, updating, or fixing a site, web app
 license: "Apache-2.0"
 metadata:
   author: "Leeor Nahum"
-  version: "0.1.59"
+  version: "0.1.60"
 ---
 
 # Artifen
@@ -29,9 +29,9 @@ When you can open a web page without asking the person, open a new site once aft
 
 ## What Fits
 
-- A site is a page, plain HTML, CSS, and JavaScript served as they are, or a live app built from Artifen's starting project: React Router rendered on Artifen's servers. A site with a `package.json` at its root is built as the starting project's kind of app, and Artifen builds no other.
-- A single-page app made with a bundler, such as React with Vite and no server, is built where its project lives, and its output folder sent as a page's files, as [Work That Already Lives Elsewhere](#work-that-already-lives-elsewhere) says. Written new here, it is plain HTML, CSS, and JavaScript.
-- A Next.js site, or one made with another server framework, is ported to the starting project: its pages become routes, and its API routes become loaders and actions.
+- A site is a page, plain HTML, CSS, and JavaScript served as they are; a live app built from Artifen's starting project, React Router rendered on Artifen's servers, which a `package.json` naming `@react-router/dev` makes; or a project with its own build script, which Artifen builds and serves as a page.
+- A single-page app made with a bundler and no server, such as React with Vite, builds on Artifen from the `build` script in its `package.json`: Artifen installs its packages, reaching only the package registry, runs the build, and serves the files it writes to `dist`, `build`, or `out` as a page, with no server code of its own. A project in a subfolder, or one with other commands or another output folder, sets them with `update_site` and `build`, and saving builds it again. Everything the build writes to the output folder is served, source maps included, so keep secrets and private files out of it. Written new here, a page is plain HTML, CSS, and JavaScript.
+- A Next.js site, or one made with another server framework, is ported to the starting project: its pages become routes, and its API routes become loaders and actions. Artifen refuses to build one, and the refusal names it.
 - Each request to a live app gets at most 30 seconds of CPU time, and nothing of the site's runs between requests except its scheduled jobs, so a long or heavy job runs somewhere else that the site calls (`references/limits.md`).
 - A version of a site holds at most 1,000 files and 1,000 folders.
 - The plan of whoever pays for a workspace sets how many sites, live apps, changes a day, and builds a day its sites have, and how much storage, email, and AI they use, shared across every workspace that person pays for. Read the allowances from results and errors, never from memory.

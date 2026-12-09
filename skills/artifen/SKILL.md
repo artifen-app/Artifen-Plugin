@@ -4,7 +4,7 @@ description: "Use when building, publishing, updating, or fixing a site, web app
 license: "Apache-2.0"
 metadata:
   author: "Leeor Nahum"
-  version: "0.1.66"
+  version: "0.1.67"
 ---
 
 # Artifen
@@ -200,6 +200,7 @@ Any site, a plain page included, can send notifications to the phones and comput
 Every site, a plain page included, has one mailing list Artifen keeps for it, apart from the site's data, so the site's code never reads or changes it. Offer it when the person wants fans, customers, or readers to sign up for news by email.
 
 - The site only needs a signup form: a plain HTML `<form method="post" action="/__artifen/lists/newsletter/subscribe">` with an `email` field and a `consent` field holding the exact words the person agrees to, such as "Send me news about the tour. Unsubscribe any time.", shown beside the button. The same fields can be posted with `fetch`. The answer is the same whether or not the address was already on the list, so the page says to check their inbox either way. Write nothing else for the list: Artifen sends the one confirmation email, keeps the consent record, and handles unsubscribing, bounces, and the footer.
+- Signups are off until an Owner turns them on, with `write_site_mailing` and `signups` true or in the site's Mailing list view, so ask the person before turning them on. While they are off the form takes no one. A site sends at most 100 confirmation emails a UTC day, and past that the form refuses signups until the next day.
 - A signup joins only once the person confirms by that email, within 7 days. Only confirmed people are ever mailed, and someone who unsubscribed rejoins only by confirming again. No list can be imported, since those addresses never confirmed.
 - `read_site_mailing_list` shows the counts, the message being written, the sender, emails left this month, and the latest sends. `write_site_mailing` writes the message as a subject and plain text. Before the first send an Owner gives a sender name and a postal address with it, which every message's footer shows with an unsubscribe link: ask the person for both, a P.O. box or private mailbox being fine, and never invent them. `send_site_mailing_test` sends the message to the caller alone.
 - `send_site_mailing` sends to everyone confirmed, which cannot be taken back. First tell the person how many people it goes to, the sender and footer address, and the emails left this month, and send only once they agree. Pass the confirmed count as `expected_count`, the message's `updated_at` you showed them as `message_updated_at`, which refuses a message changed since, and a `retry_key` you make up, and use that same key if you call again, so no one gets it twice. Each email counts against the month's email allowance of the account paying for the site, so a list larger than what is left cannot be sent this month. Free sites collect and confirm signups but do not send.

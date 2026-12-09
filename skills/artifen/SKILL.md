@@ -4,7 +4,7 @@ description: "Use when building, publishing, updating, or fixing a site, web app
 license: "Apache-2.0"
 metadata:
   author: "Leeor Nahum"
-  version: "0.1.49"
+  version: "0.1.50"
 ---
 
 # Artifen
@@ -82,6 +82,7 @@ Each `create_site` call makes another site, so after a failure that may have lan
 
 A new site opens only for the members of its workspace and anyone invited to it.
 
+- A public page site's published address is offered to search engines: it gets a sitemap at `/sitemap.xml` unless it has its own, and each publish sends the pages it changed to search engines. A live app gets neither. Never say a page is indexed or listed in search, since each search engine decides that itself.
 - Tell the person who can open the site now, from `site.access_level` (`private` is the workspace's members and invited people, `link` is anyone with the link, `public` is anyone, and its published address can be found by search engines, unless its own `robots.txt` says otherwise). A `link` site, every review link, and every staging address ask search engines and other crawlers to stay away and mark every page `noindex`, though an address someone posts elsewhere can still turn up in search.
 - When they ask, change it. `set_site_access_level` opens or closes the site, and while it is `link` or `public` each change is a draft until published, so say so. `invite_to_site` emails a person an invitation, as a Viewer unless `role` is `editor`. A person who already has the site with a lower role is raised to the new one at once, and one who has it with that role or higher is refused, so change their role instead. Owner comes only by inviting someone to the workspace as an Owner, which makes them an Owner of every site in it. `list_site_people` shows who has the site and the invitations still waiting, which `cancel_site_invitation` withdraws. `set_site_role` changes a person's role, and `remove_site_person` takes them off the site.
 - An invite link lets a group join at once, such as a room or a group chat. `create_site_invite_link` makes one and answers its `url`. The link's page opens without sign-in, and anyone who signs in there joins with its role, Viewer unless `role` is `editor`, even while the site is `private`, until the link expires or is revoked. So make one only when the person asks, give its `url` only to them, and tell them who it lets in and until when. It never expires unless `expires` or `expires_at` says when. Each call makes another link. `list_site_invite_links` shows the links still working. For an Editor it shows only the Viewer links (`viewer_links_only`), though Editor links may be working too, which only an Owner sees and revokes. `delete_site_invite_link` revokes one. Everyone who joined through a revoked link keeps their access, and `list_site_people` shows them like anyone else given the site, with no mark of the link, so ask the person whom to take off with `remove_site_person` rather than guessing.

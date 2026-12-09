@@ -4,7 +4,7 @@ description: "Use when building, publishing, updating, or fixing a site, web app
 license: "Apache-2.0"
 metadata:
   author: "Leeor Nahum"
-  version: "0.1.48"
+  version: "0.1.49"
 ---
 
 # Artifen
@@ -70,6 +70,13 @@ Build what Artifen offers whenever the request implies it, without waiting for t
 4. Check `change.build` in the result (see Every Change Builds). On a private site, give the person `site.url` once its build has succeeded. On a site open to others, the change is a draft (`build.slot` is `draft`): tell the person it is not published yet, then publish it or offer a review link, as Drafts And Publish says.
 
 Each `create_site` call makes another site, so after a failure that may have landed, call `list_sites` before trying again, and carry on with the site if it exists.
+
+## Which Link To Give
+
+- `site.url` is the site itself, the link to give people. It serves the published version to everyone who may open it.
+- `site.app_url` is the site's page in the Artifen app, for sharing it, publishing it, and its settings. Give it only to someone who works on the site, an Editor or Owner (`site.role`). For a Viewer it holds only a way to open or leave the site, so give a Viewer `site.url`. It may be null.
+- `site.review_url`, while a review link is open, shows the newest draft before it is published, to the people the site is shared with and the members of its workspace. Give it to those of them who should see the draft.
+- Judge by the access of the person who gets the link, not your own. Someone with no access to a private site can open neither link, so an Owner or Editor invites them first (Who Can Open It).
 
 ## Who Can Open It
 

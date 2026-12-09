@@ -1,7 +1,7 @@
 {
   "name": "artifen",
   "displayName": "Artifen",
-  "version": "0.1.61-local.541eaf9bb2e6",
+  "version": "0.1.62-local.4a19108cf08c",
   "description": "Build and host sites on Artifen, from one HTML page to a full-stack app with a database, sign-in, files, email, alerts, AI, and payments. Bundles the Artifen skill and connects the Artifen MCP server.",
   "author": {
     "name": "Leeor Nahum",

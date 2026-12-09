@@ -4,7 +4,7 @@ description: "Use when building, publishing, updating, or fixing a site, web app
 license: "Apache-2.0"
 metadata:
   author: "Leeor Nahum"
-  version: "0.1.50"
+  version: "0.1.51"
 ---
 
 # Artifen
@@ -152,7 +152,7 @@ Every change is a version. `list_site_versions` lists them newest first, with bo
 
 - `read_site_logs` reads a build's log (`source: "build"`) or what a live app's code logged (`source: "server"`), for the live site or its review link (`slot`).
 - When the person asks how a site is doing or who visits it, `read_site_insights` reads its visitors and page views over whole days ending today (`days`, 30 by default, up to 366), by day, with its most viewed pages, the sites people came from, and their countries, devices, and browsers. Visitors are each day's different people added up, so one person who comes every day of a week counts seven times. It counts the same whatever the site's access level, leaves out programs such as search engines, and keeps no visitor's address. It needs the Owner or Editor role.
-- When they ask who opened a private site, `read_site_access_history` lists the people who opened it, and when, over the last 90 days. Opens are recorded only while a site is private, and shown only then. It needs the Owner role.
+- When they ask who opened a site, `read_site_access_history` lists the people with a role on it who opened it, and when, over the last 90 days. An open is recorded when the person is signed in on the site as one of its people: always on a private site, and on a link or public site once they signed in there that way, as an Editor or Owner who opens it with Open in the Artifen app is. A site's own visitor sign-in does not count. Anyone else who opens a link or public site is not recorded. It needs the Owner role.
 - When the site sends email and someone says it did not arrive, `read_site_mail_problems` lists the emails that bounced, were marked as spam, or could not be sent, with the address and what the mail service said, over the last 30 days. A bounced address is often mistyped, so check it with the person before the site sends to it again. It needs the Owner role.
 - `query_site_data` runs one read-only SQL query on the published site's database or the preview's copy (`slot`: `live` or `preview`). For a page, that is what it saved through the data store. A slot has a database once one of its builds has succeeded. A query that joins many `SELECT`s with `UNION` can pass the database's limit on how many one statement combines, so run it as several queries.
 - `query_site_data`, `read_site_entries`, and `read_site_rows` each answer at most about 20 KB of rows or entries, and set `cut_for_size` when they left some out to stay within it. A page of entries or rows then ends early, and its `next_cursor` goes on. A query does not page by itself: page it with the same `ORDER BY` every time, ending in a unique column, as `LIMIT n OFFSET m`, moving `m` on by `row_count`, and when the first query had no such order, start again from the first page with one. When `cut_for_size` is true and `row_count` is 0, the next row alone is larger than that, so select fewer or shorter columns, such as a `substr` of a long one.

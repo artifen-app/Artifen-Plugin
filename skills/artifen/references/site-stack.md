@@ -106,6 +106,8 @@ await database().batch([{ sql: "DELETE FROM item_tags WHERE item_id = ?", params
 
 `batch` runs its statements in one transaction.
 
+While a publish applies migrations, writes wait a few seconds for it. One that waits too long fails with `code` `try_again`, and one from the earlier version, still open in a visitor's page, fails with `code` `conflict` and `details.reload`. Neither wrote anything. Show the visitor a message to try again or to reload the page.
+
 Create and change tables only with migrations: a SQL file in `migrations/` for each change, such as `migrations/0001_init.sql`, then `migrations/0002_tags.sql`. A new site has no migrations until you add one. They apply in name order, each once, to the review link's own database when a review link deploys and to the published database when a version is published, and a build fails when one does not apply after the ones before it. Never edit a migration the published data already applied: fix it with a new one. One that failed when publishing applied nothing to the published data, so change it itself, as the error reference says, knowing the review link keeps what the first version did. Leave transaction statements, `ATTACH`, `VACUUM`, and `PRAGMA` out of them, except `PRAGMA defer_foreign_keys = ON`.
 
 ## Live Updates
